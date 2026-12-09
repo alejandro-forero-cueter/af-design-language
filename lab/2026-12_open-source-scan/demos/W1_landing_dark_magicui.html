@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es" data-accent="cobalt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W1 Landing Dark</title>
+<link rel="stylesheet" href="_af.css">
+<style>
+  body{background:var(--d-bg);color:var(--d-text)}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  nav{position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);background:rgba(0,0,0,.6);border-bottom:1px solid var(--d-line)}
+  nav .wrap{display:flex;align-items:center;height:60px;gap:28px;font-size:14px}
+  nav .links{display:flex;gap:22px;color:var(--d-text3)} nav .links a:hover{color:#fff}
+  .sp{flex:1}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500}
+  .btn.w{background:#fff;color:#000}.btn.g{border:1px solid var(--d-line2);color:var(--d-text2)}
+  .btn.w:hover{background:#e6e6e6}
+  /* hero */
+  .hero{position:relative;padding:120px 0 90px;text-align:center;overflow:hidden}
+  .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1px);background-size:22px 22px;mask-image:radial-gradient(ellipse 60% 55% at 50% 40%,#000 30%,transparent 75%)}
+  .ann{position:relative;display:inline-flex;gap:10px;align-items:center;border:1px solid var(--d-line);border-radius:999px;padding:6px 14px 6px 6px;font-size:13px;color:var(--d-text2);background:var(--d-side)}
+  .ann .new{background:var(--accent);color:#fff;border-radius:999px;padding:2px 9px;font-family:var(--mono);font-size:11px}
+  .shiny{background:linear-gradient(110deg,#8E8E99 35%,#fff 50%,#8E8E99 65%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 3.2s linear infinite}
+  @keyframes sh{from{background-position:120% 0}to{background-position:-120% 0}}
+  h1{position:relative;font-size:clamp(44px,7vw,92px);line-height:.98;letter-spacing:-.055em;font-weight:600;margin:28px auto 0;max-width:900px}
+  h1 .fade{background:linear-gradient(180deg,#fff 40%,#6b6b75);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{position:relative;color:var(--d-text3);font-size:19px;max-width:620px;margin:24px auto 0;line-height:1.5}
+  .cta{position:relative;display:flex;gap:10px;justify-content:center;margin-top:34px}
+  /* marquee */
+  .marq{border-top:1px solid var(--d-line);border-bottom:1px solid var(--d-line);overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+  .track{display:flex;gap:64px;padding:26px 0;width:max-content;animation:mq 30s linear infinite;font-family:var(--mono);font-size:15px;letter-spacing:.14em;color:var(--d-text3)}
+  @keyframes mq{to{transform:translateX(-50%)}}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr)}
+  .stats div{padding:40px 24px;border-right:1px solid var(--d-line)} .stats div:last-child{border-right:0}
+  .stats .v{font-size:48px;letter-spacing:-.04em;font-weight:600}
+  .stats .l{font-size:14px;color:var(--d-text3);margin-top:6px}
+  /* bento */
+  section.b{padding:100px 0}
+  .h2{font-size:44px;letter-spacing:-.045em;font-weight:600;margin:12px 0 44px;max-width:640px;line-height:1.05}
+  .bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:220px;gap:12px}
+  .cell{position:relative;background:var(--d-side);border:1px solid var(--d-line);border-radius:18px;padding:26px;overflow:hidden}
+  .cell h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+  .cell p{margin:8px 0 0;color:var(--d-text3);font-size:14px;line-height:1.5;max-width:340px}
+  .c1{grid-column:span 4;grid-row:span 2}.c2{grid-column:span 2}.c3{grid-column:span 2}.c4{grid-column:span 3}.c5{grid-column:span 3}
+  /* border beam */
+  .beam::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--ang),transparent 0 78%,#7B96FF 84%,#34D399 89%,#fff 90%,transparent 92%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite}
+  @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+  @keyframes spin{to{--ang:360deg}}
+  /* fake chart in c1 */
+  .mini{position:absolute;left:26px;right:26px;bottom:26px;height:250px;border-top:1px solid var(--d-line)}
+  .mini svg{width:100%;height:100%}
+  .cmd{margin-top:22px;display:flex;align-items:center;gap:10px;border:1px solid var(--d-line2);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--d-text3);background:#000}
+  .tick{font-size:64px;letter-spacing:-.05em;font-weight:600;margin-top:18px}
+  .dock{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:8px;border-radius:999px;background:rgba(17,17,19,.6);backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--d-line2);z-index:9}
+  .dock i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:rgba(255,255,255,.06);color:var(--d-text2);transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s;font-size:15px}
+  .dock i:hover{transform:translateY(-6px) scale(1.18);background:rgba(255,255,255,.14);color:#fff}
+  footer{border-top:1px solid var(--d-line);padding:40px 0 120px;color:var(--d-text3);font-size:13px}
+  .fadeup{opacity:0;transform:translateY(18px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+  .fadeup.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b style="letter-spacing:-.02em">◐ Ledger</b><div class="links"><a href="#">Producto</a><a href="#">Precios</a><a href="#">Docs</a><a href="#">Changelog</a></div><div class="sp"></div><span class="kbd">⌘K</span><a class="btn g" href="#">Entrar</a><a class="btn w" href="#">Empezar</a></div></nav>
+
+<header class="hero">
+  <div class="dots"></div>
+  <h1><span class="fade">Tu portafolio,</span><br>en <span style="color:#34D399">tiempo real</span>.</h1>
+  <p class="lead">Precios, alertas y rendimiento de todas tus inversiones en un solo lugar.</p>
+  <div class="cta"><a class="btn w" href="#">Empezar gratis →</a><a class="btn g" href="#">Ver demo</a></div>
+</header>
+
+<div class="marq"><div class="track"><span>NORTE CAPITAL</span><span>ANDES FUND</span><span>RÍO GESTIÓN</span><span>CUMBRE</span><span>PÁRAMO</span><span>MERIDIANO</span><span>ALTURA</span><span>LATAM QUANT</span><span>NORTE CAPITAL</span><span>ANDES FUND</span><span>RÍO GESTIÓN</span><span>CUMBRE</span><span>PÁRAMO</span><span>MERIDIANO</span><span>ALTURA</span><span>LATAM QUANT</span></div></div>
+
+<div class="wrap"><div class="stats">
+  <div><div class="v num" data-n="2.4" data-s="B" style="color:#7B96FF">0</div><div class="l">Activos monitoreados</div></div>
+  <div><div class="v num" data-n="99.98" data-s="%" style="color:#34D399">0</div><div class="l">Uptime</div></div>
+  <div><div class="v num" data-n="180" data-s="ms" style="color:#22D3EE">0</div><div class="l">Latencia p95</div></div>
+  <div><div class="v num" data-n="12" data-s="k" style="color:#FBBF24">0</div><div class="l">Alertas / mes</div></div>
+</div></div>
+
+<section class="b"><div class="wrap">
+  <div class="h2">Todo lo que necesitas, <span style="color:var(--d-text3)">nada que sobre.</span></div>
+  <div class="bento">
+    <div class="cell c1 beam fadeup"><h3>Valor del portafolio</h3><p>Valor diario de todas tus cuentas.</p>
+      <div class="mini"><svg viewBox="0 0 600 250" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34D399" stop-opacity=".35"/><stop offset="1" stop-color="#34D399" stop-opacity="0"/></linearGradient></defs><path id="area" fill="url(#g)"/><path id="line" fill="none" stroke="#34D399" stroke-width="2"/></svg></div></div>
+    <div class="cell c2 fadeup"><h3>Command bar</h3><p>Todo a un atajo.</p><div class="cmd">⌕ Buscar ticker… <span class="sp"></span><span class="kbd">⌘K</span></div></div>
+    <div class="cell c3 fadeup"><h3>Retorno YTD</h3><div class="tick num" style="color:#34D399" data-n="18.4" data-s="%">0</div></div>
+    <div class="cell c4 fadeup"><h3><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#F87171;margin-right:8px;box-shadow:0 0 0 4px rgba(248,113,113,.2)"></span>Alertas por umbral</h3><p>Drawdown &gt; 8% dispara revisión de tesis. Una sola regla, visible.</p></div>
+    <div class="cell c5 fadeup"><h3><span style="color:#F87171">PDF</span> · <span style="color:#FB923C">PPTX</span> · <span style="color:#34D399">XLSX</span></h3><p>Exporta cualquier vista con un clic.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap" style="display:flex;justify-content:space-between"><span>© 2026 Ledger</span></div></footer>
+<div class="dock"><i>⌂</i><i>◔</i><i>⌕</i><i>✦</i><i>⚙</i></div>
+
+<script>
+// ticker numérico (NumberTicker de Magic UI)
+const ease=t=>1-Math.pow(1-t,4);
+function tick(el){const to=+el.dataset.n,s=el.dataset.s||'',d=to%1?(to<10?1:2):0,t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1600);el.textContent=(to*ease(p)).toFixed(d)+s;if(p<1)requestAnimationFrame(f)})(t0)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){if(e.target.dataset.n)tick(e.target);e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.2});
+document.querySelectorAll('[data-n],.fadeup').forEach(e=>io.observe(e));
+// serie sintética determinística
+let v=100,pts=[];for(let i=0;i<60;i++){v+=Math.sin(i*.7)*3+Math.cos(i*.31)*2+.9;pts.push(v)}
+const mn=Math.min(...pts),mx=Math.max(...pts),X=i=>i/(pts.length-1)*600,Y=p=>230-(p-mn)/(mx-mn)*200;
+const d=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p).toFixed(1)).join(' ');
+document.getElementById('line').setAttribute('d',d);document.getElementById('area').setAttribute('d',d+' L600 250 L0 250Z');
+</script>
+</body>
+</html>

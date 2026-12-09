@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+*.local.*
+lab/**/videos/_tmp/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Capturas de sitios de terceros: solo locales
+lab/**/refs/
+lab/**/gallery/img/r_*

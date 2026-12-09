@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis finanzas — Flujo de Caja (Demo Nuevo Design Language)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --accent: #1A3CE8;
+      --accent-soft: rgba(26, 60, 232, 0.14);
+      --radius-panel: 12px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+    }
+
+    /* DARK MODE — T3 Code / Vercel pure black */
+    [data-theme="dark"] {
+      --bg-canvas: #000000;
+      --bg-sidebar: #070709;
+      --bg-surface: #0A0A0C;
+      --bg-elevated: #111114;
+      --bg-hover: rgba(255, 255, 255, 0.045);
+      --bg-active: rgba(255, 255, 255, 0.085);
+      --text-primary: #F4F4F5;
+      --text-secondary: #A1A1AA;
+      --text-muted: #63636B;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --pos: #34D399;
+      --pos-soft: rgba(16, 185, 129, 0.13);
+      --neg: #F87171;
+      --neg-soft: rgba(248, 113, 113, 0.13);
+      --warn: #FBBF24;
+      --warn-soft: rgba(245, 158, 11, 0.13);
+      --chart-neutral-1: #27272A;
+      --chart-neutral-2: #3F3F46;
+      --chart-neutral-3: #52525B;
+      --chart-neutral-4: #71717A;
+      --chart-accent: #3B63FF;
+      --cta-bg: #FFFFFF;
+      --cta-fg: #000000;
+    }
+
+    /* LIGHT MODE — Folk CRM / Mobbin / Social Capital clean */
+    [data-theme="light"] {
+      --bg-canvas: #FFFFFF;
+      --bg-sidebar: #F9F9F8;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F5F5F4;
+      --bg-hover: rgba(0, 0, 0, 0.032);
+      --bg-active: rgba(0, 0, 0, 0.06);
+      --text-primary: #111111;
+      --text-secondary: #52525B;
+      --text-muted: #8E8E93;
+      --border: #EAEAEA;
+      --border-strong: #D4D4D8;
+      --pos: #15803D;
+      --pos-soft: #DCFCE7;
+      --neg: #B91C1C;
+      --neg-soft: #FEE2E2;
+      --warn: #B45309;
+      --warn-soft: #FEF3C7;
+      --chart-neutral-1: #E5E7EB;
+      --chart-neutral-2: #D1D5DB;
+      --chart-neutral-3: #9CA3AF;
+      --chart-neutral-4: #6B7280;
+      --chart-accent: #1A3CE8;
+      --cta-bg: #111111;
+      --cta-fg: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background 160ms ease, color 160ms ease;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+
+    /* ==================== APP SHELL (Exact MisFinanzas Layout) ==================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .app-sidebar {
+      width: 236px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 12px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      transition: width 160ms ease;
+    }
+    .app-sidebar.collapsed { width: 64px; padding: 14px 10px; }
+    .app-sidebar.collapsed .sidebar-label,
+    .app-sidebar.collapsed .sidebar-brand-text,
+    .app-sidebar.collapsed .app-sidebar-section-label { display: none; }
+    .app-sidebar.collapsed .app-sidebar-link { justify-content: center; padding: 8px; }
+
+    .app-sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 16px;
+    }
+
+    .logo-mark {
+      width: 26px; height: 26px;
+      border-radius: 7px;
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+      letter-spacing: -0.04em;
+    }
+
+    .app-sidebar-section-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 0 8px 6px;
+      letter-spacing: 0.01em;
+    }
+
+    .app-sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .app-sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 450;
+      cursor: pointer;
+      text-align: left;
+      transition: background 120ms, color 120ms;
+    }
+    .app-sidebar-link:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .app-sidebar-link.active {
+      background: var(--bg-active);
+      color: var(--text-primary);
+      font-weight: 550;
+    }
+
+    .app-sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* CONTROLS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 120ms, border-color 120ms;
+    }
+    .btn:hover { background: var(--bg-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-icon { width: 30px; height: 30px; padding: 0; border-radius: var(--radius-sm); border-color: var(--border); }
+
+    .segmented-control {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .segmented-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 120ms;
+    }
+    .segmented-btn:hover { color: var(--text-primary); }
+    .segmented-btn.active {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+    }
+
+    .input, select.input {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 120ms;
+    }
+    .input:focus, select.input:focus { border-color: var(--border-strong); }
+
+    /* MAIN WRAP */
+    .app-main-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 52px;
+      padding: 0 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .app-content {
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 28px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* ==================== ROW 1: HERO GRID (No Heavy Card Soup) ==================== */
+    .cashflow-hero-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-panel);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .liquidity-pane {
+      padding: 24px 26px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .section-eyebrow {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: -0.005em;
+    }
+
+    .hero-metric {
+      margin-top: 8px;
+      font-size: 36px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: var(--text-primary);
+    }
+
+    .liquidity-breakdown {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      gap: 10px;
+    }
+
+    .liquidity-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .liquidity-row-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+    }
+    .dot { width: 6px; height: 6px; border-radius: 999px; display: inline-block; }
+
+    .accounts-pane {
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .accounts-tile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .account-tile {
+      padding: 14px 16px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: background 120ms;
+    }
+    .account-tile:hover { background: var(--bg-hover); }
+
+    .account-tile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .account-tile-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .account-tile-currency {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+    .account-tile-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .account-balance {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .account-role {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ==================== ROW 2: TWO DONUT CHARTS (Social Capital Restraint) ==================== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-panel);
+      background: var(--bg-surface);
+      padding: 22px 24px;
+    }
+
+    .panel-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .donut-layout {
+      display: grid;
+      grid-template-columns: 164px 1fr;
+      align-items: center;
+      gap: 24px;
+      margin-top: 18px;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .legend-row {
+      display: grid;
+      grid-template-columns: 10px 1fr auto auto;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .legend-swatch { width: 8px; height: 8px; border-radius: 2px; }
+    .legend-name { color: var(--text-secondary); }
+    .legend-pct { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+    .legend-val { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; text-align: right; min-width: 78px; }
+
+    /* ==================== ROW 3: SANKEY CASHFLOW ==================== */
+    .sankey-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    /* ==================== ROW 4: MOVEMENTS LEDGER (Folk Hairline Table) ==================== */
+    .ledger-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 9px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-wrap input {
+      padding-left: 28px;
+      width: 170px;
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+    }
+    .ledger-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: none;
+      letter-spacing: 0;
+      padding: 8px 10px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ledger-table th.num, .ledger-table td.num { text-align: right; }
+
+    .ledger-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    .ledger-table tbody tr { transition: background 100ms; }
+    .ledger-table tbody tr:hover { background: var(--bg-hover); }
+    .ledger-table tbody tr:last-child td { border-bottom: none; }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .pill-tag.pos { background: var(--pos-soft); color: var(--pos); border-color: transparent; }
+    .pill-tag.accent { background: var(--accent-soft); color: var(--chart-accent); border-color: transparent; }
+    .pill-tag.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+
+    @media (max-width: 1080px) {
+      .cashflow-hero-grid { grid-template-columns: 1fr; }
+      .liquidity-pane { border-right: none; border-bottom: 1px solid var(--border); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .accounts-tile-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- ==================== LEFT SIDEBAR (Exact MisFinanzas Nav) ==================== -->
+    <aside class="app-sidebar" id="sidebar" aria-label="Menú lateral">
+      <div>
+        <div class="app-sidebar-head">
+          <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+            <div class="logo-mark">MF</div>
+            <div class="sidebar-brand-text" style="min-width:0;">
+              <div style="font-weight:600; font-size:13.5px; letter-spacing:-0.02em; line-height:1.15;">Mis finanzas</div>
+              <div style="font-size:11px; color:var(--text-muted);">Espacio Personal</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-sidebar-section-label">Espacio</div>
+        <nav class="app-sidebar-nav" aria-label="Navegación principal">
+          <button type="button" class="app-sidebar-link active">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v6a3 3 0 0 0 3 3h6"/></svg>
+            <span class="sidebar-label">Flujo de Caja</span>
+          </button>
+          <button type="button" class="app-sidebar-link">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+            <span class="sidebar-label">Ahorros y Metas</span>
+          </button>
+          <button type="button" class="app-sidebar-link">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+            <span class="sidebar-label">Inversiones</span>
+          </button>
+        </nav>
+
+        <div class="app-sidebar-section-label" style="margin-top:16px;">Datos</div>
+        <nav class="app-sidebar-nav" aria-label="Gestión de datos">
+          <button type="button" class="app-sidebar-link">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+            <span class="sidebar-label">Registros</span>
+          </button>
+          <button type="button" class="app-sidebar-link">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+            <span class="sidebar-label">Conectar IA</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Exact Sidebar Footer: COP/USD + Theme + Sign out -->
+      <div class="app-sidebar-footer">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+          <div class="segmented-control" style="flex:1;">
+            <button type="button" class="segmented-btn active" id="btn-cop" style="flex:1;">COP</button>
+            <button type="button" class="segmented-btn" id="btn-usd" style="flex:1;">USD</button>
+          </div>
+          <button type="button" class="btn btn-icon" id="toggle-theme" title="Cambiar entre Dark (T3) y Light (Folk)" aria-label="Cambiar tema">
+            <svg id="icon-sun" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+            <svg id="icon-moon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+
+        <button type="button" class="app-sidebar-link" style="color:var(--text-muted); font-size:12.5px;">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span class="sidebar-label">alejandro</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="app-main-wrap">
+
+      <!-- Exact Topbar: Collapse + Breadcrumb + Year/Month Selects -->
+      <header class="app-topbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" class="btn btn-icon" id="collapse-btn" title="Contraer menú">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+          <div style="display:flex; align-items:center; gap:7px; font-size:13px;">
+            <span style="color:var(--text-muted);">Espacio</span>
+            <span style="color:var(--text-muted);">/</span>
+            <span style="font-weight:600; color:var(--text-primary);">Flujo de Caja</span>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px;">
+          <select aria-label="Año" class="input" style="font-weight:500;">
+            <option selected>2026</option>
+            <option>2025</option>
+            <option>Todo</option>
+          </select>
+          <select aria-label="Mes" class="input" style="font-weight:500;">
+            <option selected>Dic</option>
+            <option>Nov</option>
+            <option>Oct</option>
+            <option>Sep</option>
+          </select>
+        </div>
+      </header>
+
+      <main class="app-content">
+
+        <!-- ==================== ROW 1: LIQUIDEZ OPERATIVA NETA + CUENTAS Y BOLSILLOS ==================== -->
+        <section class="cashflow-hero-grid">
+          <div class="liquidity-pane">
+            <div>
+              <div class="section-eyebrow">Liquidez Operativa Neta</div>
+              <div class="hero-metric tabular" data-cop="$18.420.000" data-usd="$4,492">$18.420.000</div>
+            </div>
+
+            <div class="liquidity-breakdown tabular">
+              <div class="liquidity-row">
+                <span class="liquidity-row-label"><span class="dot" style="background:var(--pos);"></span>Disponible</span>
+                <span class="mono" style="font-weight:500;" data-cop="$14.850.000" data-usd="$3,622">$14.850.000</span>
+              </div>
+              <div class="liquidity-row">
+                <span class="liquidity-row-label"><span class="dot" style="background:var(--neg);"></span>Deuda TC</span>
+                <span class="mono" style="font-weight:500; color:var(--neg);" data-cop="-$2.180.000" data-usd="-$532">-$2.180.000</span>
+              </div>
+              <div class="liquidity-row">
+                <span class="liquidity-row-label"><span class="dot" style="background:var(--chart-accent);"></span>Ahorro protegido</span>
+                <span class="mono" style="font-weight:500;" data-cop="$5.750.000" data-usd="$1,402">$5.750.000</span>
+              </div>
+              <div class="liquidity-row">
+                <span class="liquidity-row-label"><span class="dot" style="background:var(--text-muted);"></span>Por cobrar</span>
+                <span class="mono" style="font-weight:500; color:var(--text-secondary);" data-cop="$640.000" data-usd="$156">$640.000</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="accounts-pane">
+            <div class="pane-head">
+              <span class="section-eyebrow" style="color:var(--text-primary); font-weight:550; font-size:13.5px;">Tus Cuentas y Bolsillos</span>
+              <button type="button" class="btn btn-sm">Gestionar</button>
+            </div>
+
+            <div class="accounts-tile-grid tabular">
+              <div class="account-tile">
+                <div class="account-tile-head">
+                  <span class="account-tile-name">Cuenta de ahorros</span>
+                  <span class="account-tile-currency">COP</span>
+                </div>
+                <div class="account-tile-meta">
+                  <span class="account-balance">$9.420.000</span>
+                  <span class="account-role">Líquida</span>
+                </div>
+              </div>
+
+              <div class="account-tile">
+                <div class="account-tile-head">
+                  <span class="account-tile-name">Bolsillo de ahorro</span>
+                  <span class="account-tile-currency">COP</span>
+                </div>
+                <div class="account-tile-meta">
+                  <span class="account-balance" style="color:var(--chart-accent);">$5.750.000</span>
+                  <span class="account-role">Ahorro</span>
+                </div>
+              </div>
+
+              <div class="account-tile">
+                <div class="account-tile-head">
+                  <span class="account-tile-name">Tarjeta de crédito</span>
+                  <span class="account-tile-currency">COP</span>
+                </div>
+                <div class="account-tile-meta">
+                  <span class="account-balance" style="color:var(--neg);">-$2.180.000</span>
+                  <span class="account-role">Crédito</span>
+                </div>
+              </div>
+
+              <div class="account-tile">
+                <div class="account-tile-head">
+                  <span class="account-tile-name">Cuenta en USD</span>
+                  <span class="account-tile-currency">USD</span>
+                </div>
+                <div class="account-tile-meta">
+                  <span class="account-balance">$1,240</span>
+                  <span class="account-role">Líquida</span>
+                </div>
+              </div>
+
+              <div class="account-tile">
+                <div class="account-tile-head">
+                  <span class="account-tile-name">FIC Liquidez</span>
+                  <span class="account-tile-currency">COP</span>
+                </div>
+                <div class="account-tile-meta">
+                  <span class="account-balance">$3.850.000</span>
+                  <span class="account-role">Líquida</span>
+                </div>
+              </div>
+
+              <div class="account-tile">
+                <div class="account-tile-head">
+                  <span class="account-tile-name">Efectivo</span>
+                  <span class="account-tile-currency">COP</span>
+                </div>
+                <div class="account-tile-meta">
+                  <span class="account-balance">$340.000</span>
+                  <span class="account-role">Líquida</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ROW 2: TWO DONUT CHARTS (Restrained Monochrome + 1 Accent) ==================== -->
+        <section class="grid-2">
+          <!-- Donut 1: Gastos por categoría -->
+          <div class="panel">
+            <div class="pane-head">
+              <div>
+                <div class="panel-title">Gastos por Categoría</div>
+                <div class="panel-sub">Dic 2026 · Categoría principal resaltada</div>
+              </div>
+              <span class="mono tabular" style="font-size:13px; color:var(--text-secondary);" data-cop="$4.120.000" data-usd="$1,005">$4.120.000</span>
+            </div>
+
+            <div class="donut-layout">
+              <svg viewBox="0 0 160 160" width="156" height="156">
+                <circle cx="80" cy="80" r="60" fill="none" stroke="var(--chart-neutral-1)" stroke-width="14"/>
+                <!-- Top category: Accent (42%) -->
+                <circle cx="80" cy="80" r="60" fill="none" stroke="var(--chart-accent)" stroke-width="14" stroke-dasharray="158 377" stroke-dashoffset="0" transform="rotate(-90 80 80)"/>
+                <!-- 2nd: 24% -->
+                <circle cx="80" cy="80" r="60" fill="none" stroke="var(--chart-neutral-4)" stroke-width="14" stroke-dasharray="90 377" stroke-dashoffset="-160" transform="rotate(-90 80 80)"/>
+                <!-- 3rd: 19% -->
+                <circle cx="80" cy="80" r="60" fill="none" stroke="var(--chart-neutral-3)" stroke-width="14" stroke-dasharray="71 377" stroke-dashoffset="-252" transform="rotate(-90 80 80)"/>
+                <!-- 4th: 15% -->
+                <circle cx="80" cy="80" r="60" fill="none" stroke="var(--chart-neutral-2)" stroke-width="14" stroke-dasharray="52 377" stroke-dashoffset="-325" transform="rotate(-90 80 80)"/>
+                <text x="80" y="76" text-anchor="middle" font-size="11" fill="var(--text-muted)">Vivienda</text>
+                <text x="80" y="95" text-anchor="middle" font-size="18" font-weight="600" fill="var(--text-primary)" font-family="Geist, sans-serif">42%</text>
+              </svg>
+
+              <div class="legend-list tabular">
+                <div class="legend-row">
+                  <span class="legend-swatch" style="background:var(--chart-accent);"></span>
+                  <span class="legend-name" style="color:var(--text-primary); font-weight:500;">Vivienda y servicios</span>
+                  <span class="legend-pct">42%</span>
+                  <span class="legend-val" data-cop="$1.730.000" data-usd="$422">$1.730.000</span>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-swatch" style="background:var(--chart-neutral-4);"></span>
+                  <span class="legend-name">Alimentación</span>
+                  <span class="legend-pct">24%</span>
+                  <span class="legend-val" data-cop="$988.000" data-usd="$241">$988.000</span>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-swatch" style="background:var(--chart-neutral-3);"></span>
+                  <span class="legend-name">Transporte y viajes</span>
+                  <span class="legend-pct">19%</span>
+                  <span class="legend-val" data-cop="$782.000" data-usd="$191">$782.000</span>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-swatch" style="background:var(--chart-neutral-2);"></span>
+                  <span class="legend-name">Software y otros</span>
+                  <span class="legend-pct">15%</span>
+                  <span class="legend-val" data-cop="$620.000" data-usd="$151">$620.000</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Donut 2: Destino de Salidas -->
+          <div class="panel">
+            <div class="pane-head">
+              <div>
+                <div class="panel-title">Destino de Salidas</div>
+                <div class="panel-sub">Dic 2026 · Gasto vs Ahorro e Inversión</div>
+              </div>
+              <span class="mono tabular" style="font-size:13px; color:var(--text-secondary);" data-cop="$9.850.000" data-usd="$2,402">$9.850.000</span>
+            </div>
+
+            <div class="donut-layout">
+              <svg viewBox="0 0 160 160" width="156" height="156">
+                <circle cx="80" cy="80" r="60" fill="none" stroke="var(--chart-neutral-1)" stroke-width="14"/>
+                <!-- Inversión + Ahorro (Accent + Emerald): 58% -->
+                <circle cx="80" cy="80" r="60" fill="none" stroke="var(--chart-accent)" stroke-width="14" stroke-dasharray="143 377" stroke-dashoffset="0" transform="rotate(-90 80 80)"/>
+                <circle cx="80" cy="80" r="60" fill="none" stroke="var(--pos)" stroke-width="14" stroke-dasharray="74 377" stroke-dashoffset="-145" transform="rotate(-90 80 80)"/>
+                <circle cx="80" cy="80" r="60" fill="none" stroke="var(--chart-neutral-3)" stroke-width="14" stroke-dasharray="156 377" stroke-dashoffset="-221" transform="rotate(-90 80 80)"/>
+                <text x="80" y="76" text-anchor="middle" font-size="11" fill="var(--text-muted)">Capitalizado</text>
+                <text x="80" y="95" text-anchor="middle" font-size="18" font-weight="600" fill="var(--text-primary)" font-family="Geist, sans-serif">58%</text>
+              </svg>
+
+              <div class="legend-list tabular">
+                <div class="legend-row">
+                  <span class="legend-swatch" style="background:var(--chart-accent);"></span>
+                  <span class="legend-name" style="color:var(--text-primary); font-weight:500;">Inversión portafolio</span>
+                  <span class="legend-pct">38%</span>
+                  <span class="legend-val" data-cop="$3.740.000" data-usd="$912">$3.740.000</span>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-swatch" style="background:var(--pos);"></span>
+                  <span class="legend-name">Ahorro protegido</span>
+                  <span class="legend-pct">20%</span>
+                  <span class="legend-val" data-cop="$1.990.000" data-usd="$485">$1.990.000</span>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-swatch" style="background:var(--chart-neutral-3);"></span>
+                  <span class="legend-name">Gastos operativos</span>
+                  <span class="legend-pct">42%</span>
+                  <span class="legend-val" data-cop="$4.120.000" data-usd="$1,005">$4.120.000</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ROW 3: SANKEY CASHFLOW ==================== -->
+        <section class="panel">
+          <div class="sankey-header">
+            <div>
+              <div class="panel-title">Flujo de Dinero · Dic 2026</div>
+              <div class="panel-sub">Ingresos hacia capitalización y gasto operativo</div>
+            </div>
+            <span class="mono tabular" style="font-size:12px; color:var(--text-muted);">TASA DE CAPITALIZACIÓN · 58.1%</span>
+          </div>
+
+          <svg viewBox="0 0 1080 230" class="tabular" style="width:100%; height:220px;">
+            <!-- Left Nodes (Ingresos) -->
+            <rect x="0" y="18"  width="6" height="128" rx="3" fill="var(--text-primary)"/>
+            <text x="16" y="76" font-size="13" font-weight="500" fill="var(--text-primary)">Ingresos principales</text>
+            <text x="16" y="95" font-size="12" font-family="JetBrains Mono, monospace" fill="var(--text-muted)">$8.400.000</text>
+
+            <rect x="0" y="158" width="6" height="50" rx="3" fill="var(--chart-neutral-3)"/>
+            <text x="16" y="180" font-size="13" font-weight="500" fill="var(--text-secondary)">Dividendos &amp; rentas</text>
+            <text x="16" y="198" font-size="12" font-family="JetBrains Mono, monospace" fill="var(--text-muted)">$2.150.000</text>
+
+            <!-- Ribbons Left -> Center -->
+            <path d="M 185 82 C 330 82, 350 96, 480 96" fill="none" stroke="var(--chart-neutral-2)" stroke-width="58" opacity="0.55"/>
+            <path d="M 185 183 C 330 183, 350 156, 480 156" fill="none" stroke="var(--chart-neutral-2)" stroke-width="24" opacity="0.45"/>
+
+            <!-- Center Node (Flujo Total) -->
+            <rect x="480" y="40" width="8" height="150" rx="4" fill="var(--text-primary)"/>
+            <text x="484" y="26" text-anchor="middle" font-size="12" font-family="JetBrains Mono, monospace" font-weight="600" fill="var(--text-primary)">$10.550.000</text>
+
+            <!-- Ribbons Center -> Right -->
+            <!-- Inversión (Accent) -->
+            <path d="M 488 70 C 660 70, 680 46, 875 46" fill="none" stroke="var(--chart-accent)" stroke-width="40" opacity="0.88"/>
+            <!-- Ahorro (Pos) -->
+            <path d="M 488 106 C 660 106, 680 108, 875 108" fill="none" stroke="var(--pos)" stroke-width="24" opacity="0.65"/>
+            <!-- Gastos (Neutral Gray) -->
+            <path d="M 488 156 C 660 156, 680 176, 875 176" fill="none" stroke="var(--chart-neutral-3)" stroke-width="44" opacity="0.45"/>
+
+            <!-- Right Nodes -->
+            <rect x="875" y="26" width="6" height="40" rx="3" fill="var(--chart-accent)"/>
+            <text x="892" y="43" font-size="13" font-weight="600" fill="var(--text-primary)">Inversión (38%)</text>
+            <text x="892" y="61" font-size="12" font-family="JetBrains Mono, monospace" fill="var(--chart-accent)">$3.740.000</text>
+
+            <rect x="875" y="96" width="6" height="24" rx="3" fill="var(--pos)"/>
+            <text x="892" y="106" font-size="13" font-weight="500" fill="var(--text-primary)">Ahorro protegido (20%)</text>
+            <text x="892" y="123" font-size="12" font-family="JetBrains Mono, monospace" fill="var(--pos)">$1.990.000</text>
+
+            <rect x="875" y="154" width="6" height="44" rx="3" fill="var(--chart-neutral-3)"/>
+            <text x="892" y="173" font-size="13" font-weight="500" fill="var(--text-secondary)">Gastos operativos (42%)</text>
+            <text x="892" y="191" font-size="12" font-family="JetBrains Mono, monospace" fill="var(--text-muted)">$4.120.000</text>
+          </svg>
+        </section>
+
+        <!-- ==================== ROW 4: MOVIMIENTOS LEDGER (Exact Controls + Folk Hairline Table) ==================== -->
+        <section class="panel">
+          <div class="pane-head" style="flex-wrap:wrap; gap:12px;">
+            <span class="panel-title">Movimientos · Dic 2026 (<span id="row-count">6</span>)</span>
+
+            <div class="ledger-controls">
+              <div class="search-wrap">
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="flow-search" class="input" placeholder="Buscar..." aria-label="Buscar movimientos" />
+              </div>
+
+              <div class="segmented-control" id="flow-filter">
+                <button type="button" class="segmented-btn active" data-kind="all">Todos</button>
+                <button type="button" class="segmented-btn" data-kind="income">Ingresos</button>
+                <button type="button" class="segmented-btn" data-kind="expense">Gastos</button>
+                <button type="button" class="segmented-btn" data-kind="investment">Inversión</button>
+                <button type="button" class="segmented-btn" data-kind="savings">Ahorros</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="ledger-table tabular">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Descripción</th>
+                  <th>Cuenta</th>
+                  <th>Categoría</th>
+                  <th class="num">Monto</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-body">
+                <tr data-kind="income">
+                  <td class="mono" style="color:var(--text-muted); font-size:12px;">05 Dic</td>
+                  <td style="font-weight:500;">Honorarios consultoría</td>
+                  <td style="color:var(--text-secondary);">Cuenta de ahorros</td>
+                  <td><span class="pill-tag pos">Ingreso</span></td>
+                  <td class="num mono" style="color:var(--pos); font-weight:500;" data-cop="+$8.400.000" data-usd="+$2,049">+$8.400.000</td>
+                </tr>
+                <tr data-kind="investment">
+                  <td class="mono" style="color:var(--text-muted); font-size:12px;">04 Dic</td>
+                  <td style="font-weight:500;">Aporte ETF VOO / QQQM</td>
+                  <td style="color:var(--text-secondary);">Cuenta en USD</td>
+                  <td><span class="pill-tag accent">Inversión</span></td>
+                  <td class="num mono" style="font-weight:500;" data-cop="$3.740.000" data-usd="$912">$3.740.000</td>
+                </tr>
+                <tr data-kind="savings">
+                  <td class="mono" style="color:var(--text-muted); font-size:12px;">03 Dic</td>
+                  <td style="font-weight:500;">Transferencia fondo reserva</td>
+                  <td style="color:var(--text-secondary);">Bolsillo de ahorro</td>
+                  <td><span class="pill-tag warn">Ahorro</span></td>
+                  <td class="num mono" style="font-weight:500;" data-cop="$1.990.000" data-usd="$485">$1.990.000</td>
+                </tr>
+                <tr data-kind="expense">
+                  <td class="mono" style="color:var(--text-muted); font-size:12px;">02 Dic</td>
+                  <td style="font-weight:500;">Arriendo y administración</td>
+                  <td style="color:var(--text-secondary);">Cuenta de ahorros</td>
+                  <td><span class="pill-tag">Vivienda</span></td>
+                  <td class="num mono" style="color:var(--text-secondary);" data-cop="-$1.730.000" data-usd="-$422">-$1.730.000</td>
+                </tr>
+                <tr data-kind="expense">
+                  <td class="mono" style="color:var(--text-muted); font-size:12px;">02 Dic</td>
+                  <td style="font-weight:500;">Mercado y restaurantes</td>
+                  <td style="color:var(--text-secondary);">Tarjeta de crédito</td>
+                  <td><span class="pill-tag">Alimentación</span></td>
+                  <td class="num mono" style="color:var(--text-secondary);" data-cop="-$988.000" data-usd="-$241">-$988.000</td>
+                </tr>
+                <tr data-kind="income">
+                  <td class="mono" style="color:var(--text-muted); font-size:12px;">01 Dic</td>
+                  <td style="font-weight:500;">Dividendo trimestral + FIC</td>
+                  <td style="color:var(--text-secondary);">FIC Liquidez</td>
+                  <td><span class="pill-tag pos">Rendimiento</span></td>
+                  <td class="num mono" style="color:var(--pos); font-weight:500;" data-cop="+$2.150.000" data-usd="+$524">+$2.150.000</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Theme toggle (exact sidebar button)
+    const html = document.documentElement;
+    const sun = document.getElementById('icon-sun');
+    const moon = document.getElementById('icon-moon');
+    document.getElementById('toggle-theme').addEventListener('click', () => {
+      const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+      html.dataset.theme = next;
+      sun.style.display = next === 'dark' ? 'block' : 'none';
+      moon.style.display = next === 'light' ? 'block' : 'none';
+    });
+
+    // Sidebar collapse
+    document.getElementById('collapse-btn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+    });
+
+    // Currency COP / USD toggle
+    const btnCop = document.getElementById('btn-cop');
+    const btnUsd = document.getElementById('btn-usd');
+    function setCurrency(curr) {
+      btnCop.classList.toggle('active', curr === 'cop');
+      btnUsd.classList.toggle('active', curr === 'usd');
+      document.querySelectorAll('[data-cop]').forEach(el => {
+        el.textContent = el.dataset[curr];
+      });
+    }
+    btnCop.addEventListener('click', () => setCurrency('cop'));
+    btnUsd.addEventListener('click', () => setCurrency('usd'));
+
+    // Search + Filter on Movements
+    const searchInput = document.getElementById('flow-search');
+    const filterBtns = document.querySelectorAll('#flow-filter .segmented-btn');
+    const rows = Array.from(document.querySelectorAll('#ledger-body tr'));
+    const countEl = document.getElementById('row-count');
+    let activeKind = 'all';
+
+    function applyFilter() {
+      const q = searchInput.value.trim().toLowerCase();
+      let visible = 0;
+      rows.forEach(r => {
+        const matchKind = activeKind === 'all' || r.dataset.kind === activeKind;
+        const matchText = !q || r.textContent.toLowerCase().includes(q);
+        const show = matchKind && matchText;
+        r.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      countEl.textContent = visible;
+    }
+
+    searchInput.addEventListener('input', applyFilter);
+    filterBtns.forEach(b => {
+      b.addEventListener('click', () => {
+        filterBtns.forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        activeKind = b.dataset.kind;
+        applyFilter();
+      });
+    });
+  </script>
+</body>
+</html>

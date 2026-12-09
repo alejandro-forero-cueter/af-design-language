@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es" data-accent="cobalt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P2 Dark Keynote</title>
+<link rel="stylesheet" href="_af.css">
+<style>
+  html,body{height:100%;background:var(--d-bg);color:var(--d-text);overflow:hidden}
+  .stage{position:fixed;inset:0;display:grid;place-items:center}
+  .deck{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9}
+  .slide{position:absolute;inset:0;padding:5% 6%;display:none;flex-direction:column}
+  .slide.on{display:flex}
+  .top{display:flex;justify-content:space-between;color:var(--d-text3)}
+  h1{font-size:clamp(40px,6.2vw,104px);letter-spacing:-.05em;line-height:.98;font-weight:600;margin:0}
+  h2{font-size:clamp(28px,3.4vw,56px);letter-spacing:-.04em;font-weight:600;margin:0}
+  .muted{color:var(--d-text3)} .sec{color:var(--d-text2)}
+  .grad{background:linear-gradient(180deg,#fff 30%,#8E8E99);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .btns{display:flex;gap:10px;margin-top:36px}
+  .b1{background:#fff;color:#000;border-radius:999px;padding:11px 20px;font-weight:500;font-size:15px}
+  .b2{border:1px solid var(--d-line2);border-radius:999px;padding:11px 20px;font-size:15px;color:var(--d-text2)}
+  /* code magic move */
+  .code{margin-top:40px;background:var(--d-side);border:1px solid var(--d-line);border-radius:14px;padding:28px 32px;font-family:var(--mono);font-size:clamp(13px,1.25vw,21px);line-height:1.7;position:relative;min-height:46%}
+  .code .ln{display:block;white-space:pre;transition:all .5s cubic-bezier(.2,.8,.2,1)}
+  .code .ln.new{background:rgba(52,211,153,.10);box-shadow:inset 3px 0 0 #34D399;margin:0 -32px;padding:0 32px}
+  .k{color:#F472B6}.s{color:#34D399}.f{color:#fff}.c{color:#6b6b76}
+  .file{position:absolute;top:-1px;right:24px;transform:translateY(-100%);font-size:12px;color:var(--d-text3);padding:6px 12px;border:1px solid var(--d-line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--d-side)}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:auto;border-top:1px solid var(--d-line)}
+  .stat{padding:28px 0 8px;border-right:1px solid var(--d-line);padding-left:28px}
+  .stat:first-child{padding-left:0}.stat:last-child{border-right:0}
+  .stat .v{font-size:clamp(36px,4.6vw,80px);letter-spacing:-.04em;font-weight:600}
+  .stat .l{font-size:16px;color:var(--d-text3);margin-top:6px}
+  .click{opacity:0;transform:translateY(10px)}
+  .dock{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(17,17,19,.7);backdrop-filter:blur(16px);border:1px solid var(--d-line);font-family:var(--mono);font-size:12px;color:var(--d-text3);align-items:center;z-index:9}
+  .dock button{all:unset;cursor:pointer;padding:7px 12px;border-radius:999px}
+  .dock button:hover{background:rgba(255,255,255,.08);color:#fff}
+  .bar{position:fixed;left:0;top:0;height:2px;background:var(--accent);transition:width .4s}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="stage"><div class="deck" id="deck">
+
+  <section class="slide on">
+    <div style="margin:auto 0">
+      <h1 class="grad anim">Un deck que se<br>escribe como <span style="-webkit-text-fill-color:#FBBF24;color:#FBBF24">código</span>.</h1>
+      <p class="sec anim" style="font-size:clamp(15px,1.4vw,22px);max-width:640px;margin-top:22px;line-height:1.45">Cada clic revela una idea, el código se transforma frente al público y las cifras cuentan solas.</p>
+      <div class="btns anim"><span class="b1">Empezar →</span><span class="b2">Ver código</span></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 style="margin-top:4%">El código <span style="color:#22D3EE">evoluciona</span> entre clics.</h2>
+    <div class="code" id="code"><span class="file">portfolio.ts</span></div>
+  </section>
+
+  <section class="slide">
+    <h2 style="margin-top:4%" class="click">Cada clic revela <span class="muted">una sola idea.</span></h2>
+    <p class="sec click" style="font-size:20px;max-width:620px;margin-top:18px">Una cifra por clic; el resto espera su turno.</p>
+    <div class="stats">
+      <div class="stat click"><div class="v num" data-to="72.7" style="color:#7B96FF">0</div><div class="l">Estrellas de reveal.js</div></div>
+      <div class="stat click"><div class="v num" data-to="49.8" style="color:#34D399">0</div><div class="l">Estrellas de Slidev</div></div>
+      <div class="stat click"><div class="v num" data-to="12.8" style="color:#FBBF24">0</div><div class="l">Estrellas de Marp</div></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div style="margin:auto 0">
+      <h1 class="anim">Gracias<span style="color:#34D399">.</span></h1>
+    </div>
+  </section>
+
+</div></div>
+<div class="dock"><button id="prev">←</button><span id="pg">1 / 4</span><button id="next">→</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script>
+const C=t=>`<span class="c">${t}</span>`, K=(k,f)=>`<span class="k">${k}</span><span class="f">${f}</span>`;
+const L1=C('// 1. Cargar posiciones'), L2=K('const ','pos = await load(<span class="s">\'portafolio.xlsx\'</span>)');
+const L3=K('const ','precios = await yahoo(pos.tickers)'), L4=K('','pos.valor = pos.qty * precios');
+const L1b=C('// 2. Consolidar y alertar'), L5=K('if ','(pos.drawdown &lt; -0.08) alert(<span class="s">\'Revisar tesis\'</span>)');
+const steps=[[L1,L2],[L1,L2,L3,L4],[L1b,L2,L3,L4,L5]];
+function renderCode(i){
+  const el=document.getElementById('code');
+  el.querySelectorAll('.ln').forEach(n=>n.remove());
+  const before=i>0?steps[i-1]:[];
+  steps[i].forEach(h=>{const d=document.createElement('span');d.className='ln'+(i>0&&!before.includes(h)?' new':'');d.innerHTML=h;el.appendChild(d)});
+  gsap.from(el.querySelectorAll('.ln.new'),{opacity:0,x:-12,duration:.5,stagger:.08,ease:'power3.out'});
+}
+const slides=[...document.querySelectorAll('.slide')];
+const plan=[{n:0},{n:2,code:true},{n:5},{n:0}]; // sub-pasos (clics) por slide
+let s=0,sub=0;
+function show(){
+  slides.forEach((x,i)=>x.classList.toggle('on',i===s));
+  document.getElementById('pg').textContent=`${s+1} / ${slides.length}`;
+  document.getElementById('bar').style.width=((s+1)/slides.length*100)+'%';
+  gsap.fromTo(slides[s].querySelectorAll('.anim'),{opacity:0,y:24,filter:'blur(6px)'},{opacity:1,y:0,filter:'blur(0px)',duration:.9,stagger:.12,ease:'power3.out'});
+  if(plan[s].code) renderCode(0);
+}
+function clickStep(){
+  const cur=slides[s];
+  if(plan[s].code) renderCode(sub);
+  if(s===2){const t=cur.querySelectorAll('.click')[sub-1]; if(!t)return;
+    gsap.to(t,{opacity:1,y:0,duration:.6,ease:'power3.out'});
+    const v=t.querySelector('[data-to]'); if(v){const o={x:0};gsap.to(o,{x:+v.dataset.to,duration:1.4,ease:'power2.out',onUpdate:()=>v.textContent=o.x.toFixed(1)+'k'})}}
+}
+function next(){ if(sub<plan[s].n){ sub++; clickStep(); } else if(s<slides.length-1){ s++; sub=0; show(); } }
+function prev(){ if(s>0){ s--; sub=0; show(); if(s===2) slides[2].querySelectorAll('.click').forEach(e=>gsap.set(e,{opacity:0,y:10})); } }
+document.addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();next()} if(['ArrowLeft','PageUp'].includes(e.key))prev()});
+document.getElementById('deck').addEventListener('click',next);
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+// permitir ?s=2&sub=3 para screenshots
+const q=new URLSearchParams(location.search); if(q.get('s')){s=+q.get('s');show();for(let i=0;i<+(q.get('sub')||0);i++)next()} else show();
+</script>
+</body>
+</html>

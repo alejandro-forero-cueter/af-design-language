@@ -1,0 +1,34 @@
+/* AF Design Language — base compartida para los demos del lab (espejo de tokens.css v1.2) */
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --sans: 'Geist', 'Plus Jakarta Sans', -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --accent: #1A3CE8; --accent-soft: rgba(26,60,232,.14);
+  --a15:#DCE3FB; --a30:#AABAF6; --a55:#6682F0; --a80:#3858EC;
+  /* editorial */
+  --paper:#F6F5F1; --paper-card:#FFFFFF; --bar:#C7C9CE; --grid:#E3E2DC; --ink:#111111; --ink2:#52525B; --ink3:#8A8A93;
+  /* concept */
+  --ice:#F2F5FA; --ice-border:#CBD5E1;
+  /* light */
+  --l-bg:#FFFFFF; --l-side:#F9F9F8; --l-bento:#F5F5F5; --l-line:#EBEBEB; --l-line2:#D4D4D8;
+  /* dark (v1.1 contraste lectura) */
+  --d-bg:#000000; --d-side:#09090B; --d-elev:#111113; --d-text:#FFFFFF; --d-text2:#C8C8D0; --d-text3:#8E8E99;
+  --d-line:rgba(255,255,255,.12); --d-line2:rgba(255,255,255,.24);
+  /* v1.3 paleta multicolor */
+  --blue:#2952E3; --green:#0F9D63; --red:#E03E3E; --amber:#E09A00; --teal:#0E94B0; --pink:#D6407A; --orange:#EA6A1F;
+  --blue-soft:#DBEAFE; --green-soft:#DCFCE7; --red-soft:#FEE2E2; --amber-soft:#FEF3C7; --teal-soft:#CFFAFE; --pink-soft:#FCE7F3;
+  --r-sm:6px; --r-md:10px; --r-lg:14px; --r-bento:20px; --r-pill:999px;
+}
+[data-accent="emerald"]{--accent:#059669;--accent-soft:rgba(5,150,105,.14);--a15:#D1FAE5;--a30:#86EFAC;--a55:#34D399;--a80:#10B981}
+[data-accent="vermilion"]{--accent:#D94E2A;--accent-soft:rgba(217,78,42,.14);--a15:#FCE2DA;--a30:#F5B4A1;--a55:#EB8366;--a80:#E16341}
+[data-accent="charcoal"]{--accent:#18181B;--accent-soft:rgba(24,24,27,.10);--a15:#E4E4E7;--a30:#A1A1AA;--a55:#71717A;--a80:#3F3F46}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased;font-feature-settings:"ss01"}
+.mono{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-pill);padding:5px 12px;font-size:12px;font-weight:500}
+.kbd{font-family:var(--mono);font-size:11px;padding:2px 6px;border-radius:5px;border:1px solid currentColor;opacity:.6}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es" data-accent="cobalt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Presentación &amp; Gráficos 16:9 — Social Capital + Premium Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --paper: #F6F5F1;
+      --ice: #F2F5FA;
+      --ink: #111111;
+      --muted: #6B7280;
+      --bar-gray: #C7C9CE;
+      --line: #E5E7EB;
+      --accent: #1A3CE8;
+      --accent-15: rgba(26, 60, 232, 0.14);
+      --accent-30: rgba(26, 60, 232, 0.28);
+      --accent-55: rgba(26, 60, 232, 0.52);
+      --accent-80: rgba(26, 60, 232, 0.78);
+    }
+
+    [data-accent="cobalt"] {
+      --accent: #1A3CE8;
+      --accent-15: rgba(26, 60, 232, 0.14);
+      --accent-30: rgba(26, 60, 232, 0.28);
+      --accent-55: rgba(26, 60, 232, 0.52);
+      --accent-80: rgba(26, 60, 232, 0.78);
+    }
+    [data-accent="emerald"] {
+      --accent: #059669;
+      --accent-15: rgba(5, 150, 105, 0.14);
+      --accent-30: rgba(5, 150, 105, 0.28);
+      --accent-55: rgba(5, 150, 105, 0.52);
+      --accent-80: rgba(5, 150, 105, 0.78);
+    }
+    [data-accent="vermilion"] {
+      --accent: #D94E2A;
+      --accent-15: rgba(217, 78, 42, 0.14);
+      --accent-30: rgba(217, 78, 42, 0.28);
+      --accent-55: rgba(217, 78, 42, 0.52);
+      --accent-80: rgba(217, 78, 42, 0.78);
+    }
+    [data-accent="charcoal"] {
+      --accent: #18181B;
+      --accent-15: rgba(24, 24, 27, 0.10);
+      --accent-30: rgba(24, 24, 27, 0.22);
+      --accent-55: rgba(24, 24, 27, 0.48);
+      --accent-80: rgba(24, 24, 27, 0.75);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: #0D0D0F;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 24px 92px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tnum { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+
+    /* 16:9 STAGE */
+    .stage {
+      width: min(1160px, 95vw);
+      aspect-ratio: 16 / 9;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 46px 56px 36px;
+    }
+    .slide.active { display: flex; }
+
+    .slide.dark  { background: #000000; color: #FFFFFF; }
+    .slide.paper { background: var(--paper); color: var(--ink); }
+    .slide.ice   { background: var(--ice); color: var(--ink); }
+
+    /* Slide Header Chrome (01 · JUDGE style) */
+    .slide-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .chrome-left { display: flex; align-items: center; gap: 14px; }
+    .chrome-pill {
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 13px;
+      border-radius: 7px;
+      letter-spacing: -0.01em;
+    }
+    .chrome-eyebrow {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .chrome-index {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    /* Typography */
+    .s-title {
+      font-size: 38px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      max-width: 920px;
+    }
+    .s-title .hl { color: var(--accent); }
+    .s-sub {
+      margin-top: 10px;
+      font-size: 16px;
+      color: var(--muted);
+      font-weight: 400;
+      max-width: 780px;
+    }
+
+    /* Footer */
+    .slide-footer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #8A8F98;
+      padding-top: 12px;
+    }
+    .wordmark {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--ink);
+    }
+    .slide.dark .wordmark { color: #FFFFFF; }
+
+    /* SLIDE 2: SMALL MULTIPLES (Social Capital) */
+    .legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin: 16px 0 18px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .leg-item { display: flex; align-items: center; gap: 7px; }
+    .leg-sq { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+
+    .multiples-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      flex: 1;
+      align-content: center;
+    }
+    .m-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .m-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .m-name { font-size: 14.5px; font-weight: 500; }
+    .m-val { font-size: 15px; font-weight: 600; }
+    .m-val.over { color: #E09A00; }
+
+    /* SLIDE 5: 2-COL COMPARISON */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      flex: 1;
+      align-items: stretch;
+      margin: 26px 0 10px;
+    }
+    .cmp-box {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 28px 32px;
+      border: 1.5px solid #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cmp-box.featured { border: 2px solid #0F9D63; }
+    .cmp-eyebrow {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .cmp-box.featured .cmp-eyebrow { color: #0F9D63; }
+    .check-list { list-style: none; display: flex; flex-direction: column; gap: 14px; margin: 18px 0; font-size: 15.5px; }
+    .check-list li { display: flex; align-items: center; gap: 11px; }
+    .chk-dot {
+      width: 20px; height: 20px; border-radius: 999px;
+      background: #0F9D63; color: #FFFFFF;
+      display: grid; place-items: center; font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+
+    /* SLIDE 6: 5-STEP MONOCHROMATIC RAMP */
+    .ramp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      align-items: end;
+      flex: 1;
+      padding: 24px 0 12px;
+      border-bottom: 1.5px solid #CBD5E1;
+    }
+    .ramp-step {
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ramp-num { font-family: var(--font-mono); font-size: 12px; font-weight: 600; opacity: 0.85; }
+    .ramp-title { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
+    .ramp-desc { font-size: 12.5px; line-height: 1.35; opacity: 0.85; }
+    .ramp-labels {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      padding-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* FLOATING CONTROLLER BAR */
+    .deck-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(20, 20, 22, 0.92);
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(16px);
+      color: #F4F4F5;
+      font-size: 12.5px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .deck-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #FFFFFF;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .deck-btn:hover { background: rgba(255,255,255,0.16); }
+    .swatch {
+      width: 13px; height: 13px; border-radius: 999px;
+      border: 1.5px solid transparent; cursor: pointer;
+    }
+    .swatch.active { border-color: #FFFFFF; transform: scale(1.15); }
+  </style>
+</head>
+<body>
+
+  <div class="stage">
+
+    <!-- ==================== SLIDE 1: VERCEL DARK COVER ==================== -->
+    <section class="slide dark active" style="background: radial-gradient(circle at 82% 50%, rgba(255,255,255,0.08), transparent 45%), #000000;">
+
+      <div style="margin:auto 0;">
+        <h1 style="font-size:66px; font-weight:500; letter-spacing:-0.045em; line-height:1.02; max-width:780px;">
+          Capital Allocation &amp; AI Infrastructure
+        </h1>
+        <p style="margin-top:20px; font-size:18px; color:#A1A1AA; max-width:560px; line-height:1.45;">
+          Dónde poner el próximo peso: infraestructura de IA frente a la asignación tradicional.
+        </p>
+        <div style="margin-top:30px; display:flex; gap:12px;">
+          <span style="background:#FFFFFF; color:#000000; padding:10px 22px; border-radius:999px; font-size:14px; font-weight:500;">Ver análisis</span>
+          <span style="border:1px solid rgba(255,255,255,0.2); color:#FFFFFF; padding:10px 22px; border-radius:999px; font-size:14px;">Metodología</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Usa las flechas ← → del teclado o los controles inferiores para navegar.</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: SMALL MULTIPLES (Social Capital) ==================== -->
+    <section class="slide paper">
+      <div>
+        <h2 class="s-title">Los hyperscalers ya <span class="hl">reinvierten</span> más del 80% de su flujo de caja operativo</h2>
+        <p class="s-sub">Sobre la línea del 100%, el capex supera el flujo operativo. Oracle y Amazon ya cruzaron el umbral.</p>
+
+        <div class="legend-inline">
+          <span class="leg-item"><i class="leg-sq" style="background:var(--bar-gray);"></i>Cubierto con flujo operativo</span>
+          <span class="leg-item"><i class="leg-sq" style="background:#E09A00;"></i>Excedente sobre 100%</span>
+        </div>
+      </div>
+
+      <div class="multiples-grid tnum">
+        <!-- Card 1 -->
+        <div class="m-card">
+          <div class="m-head"><span class="m-name">Consolidado (5)</span><span class="m-val">82%</span></div>
+          <svg viewBox="0 0 260 88" style="width:100%; height:88px;">
+            <text x="0" y="25" font-size="10" fill="#8A8F98" font-family="Geist, sans-serif">100%</text>
+            <line x1="0" y1="30" x2="260" y2="30" stroke="#111111" stroke-width="1.2"/>
+            <rect x="6"   y="62" width="24" height="22" fill="var(--bar-gray)"/>
+            <rect x="38"  y="60" width="24" height="24" fill="var(--bar-gray)"/>
+            <rect x="70"  y="56" width="24" height="28" fill="var(--bar-gray)"/>
+            <rect x="102" y="50" width="24" height="34" fill="var(--bar-gray)"/>
+            <rect x="134" y="58" width="24" height="26" fill="var(--bar-gray)"/>
+            <rect x="166" y="52" width="24" height="32" fill="var(--bar-gray)"/>
+            <rect x="198" y="45" width="24" height="39" fill="var(--bar-gray)"/>
+            <rect x="230" y="38" width="24" height="46" fill="var(--bar-gray)"/>
+          </svg>
+          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#8A8F98;"><span>2019</span><span>Jun 2026</span></div>
+        </div>
+
+        <!-- Card 2: Oracle (Over 100%) -->
+        <div class="m-card">
+          <div class="m-head"><span class="m-name">Oracle</span><span class="m-val over">161%</span></div>
+          <svg viewBox="0 0 260 88" style="width:100%; height:88px;">
+            <text x="0" y="25" font-size="10" fill="#8A8F98" font-family="Geist, sans-serif">100%</text>
+            <line x1="0" y1="30" x2="260" y2="30" stroke="#111111" stroke-width="1.2"/>
+            <rect x="6"   y="76" width="24" height="8"  fill="var(--bar-gray)"/>
+            <rect x="38"  y="75" width="24" height="9"  fill="var(--bar-gray)"/>
+            <rect x="70"  y="74" width="24" height="10" fill="var(--bar-gray)"/>
+            <rect x="102" y="55" width="24" height="29" fill="var(--bar-gray)"/>
+            <rect x="134" y="53" width="24" height="31" fill="var(--bar-gray)"/>
+            <rect x="166" y="61" width="24" height="23" fill="var(--bar-gray)"/>
+            <rect x="198" y="31" width="24" height="53" fill="var(--bar-gray)"/>
+            <rect x="230" y="30" width="24" height="54" fill="var(--bar-gray)"/>
+            <rect x="230" y="4"  width="24" height="26" fill="#E09A00"/>
+          </svg>
+          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#8A8F98;"><span>2019</span><span>Jun 2026</span></div>
+        </div>
+
+        <!-- Card 3: Amazon (Over 100%) -->
+        <div class="m-card">
+          <div class="m-head"><span class="m-name">Amazon</span><span class="m-val over">105%</span></div>
+          <svg viewBox="0 0 260 88" style="width:100%; height:88px;">
+            <text x="0" y="25" font-size="10" fill="#8A8F98" font-family="Geist, sans-serif">100%</text>
+            <line x1="0" y1="30" x2="260" y2="30" stroke="#111111" stroke-width="1.2"/>
+            <rect x="6"   y="64" width="24" height="20" fill="var(--bar-gray)"/>
+            <rect x="38"  y="52" width="24" height="32" fill="var(--bar-gray)"/>
+            <rect x="70"  y="30" width="24" height="54" fill="var(--bar-gray)"/>
+            <rect x="70"  y="18" width="24" height="12" fill="#E09A00"/>
+            <rect x="102" y="30" width="24" height="54" fill="var(--bar-gray)"/>
+            <rect x="102" y="14" width="24" height="16" fill="#E09A00"/>
+            <rect x="134" y="54" width="24" height="30" fill="var(--bar-gray)"/>
+            <rect x="166" y="48" width="24" height="36" fill="var(--bar-gray)"/>
+            <rect x="198" y="35" width="24" height="49" fill="var(--bar-gray)"/>
+            <rect x="230" y="30" width="24" height="54" fill="var(--bar-gray)"/>
+            <rect x="230" y="25" width="24" height="5"  fill="#E09A00"/>
+          </svg>
+          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#8A8F98;"><span>2019</span><span>Jun 2026</span></div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="m-card">
+          <div class="m-head"><span class="m-name">Alphabet</span><span class="m-val">71%</span></div>
+          <svg viewBox="0 0 260 88" style="width:100%; height:88px;">
+            <text x="0" y="25" font-size="10" fill="#8A8F98" font-family="Geist, sans-serif">100%</text>
+            <line x1="0" y1="30" x2="260" y2="30" stroke="#111111" stroke-width="1.2"/>
+            <rect x="6"   y="58" width="24" height="26" fill="var(--bar-gray)"/>
+            <rect x="38"  y="64" width="24" height="20" fill="var(--bar-gray)"/>
+            <rect x="70"  y="68" width="24" height="16" fill="var(--bar-gray)"/>
+            <rect x="102" y="64" width="24" height="20" fill="var(--bar-gray)"/>
+            <rect x="134" y="64" width="24" height="20" fill="var(--bar-gray)"/>
+            <rect x="166" y="62" width="24" height="22" fill="var(--bar-gray)"/>
+            <rect x="198" y="54" width="24" height="30" fill="var(--bar-gray)"/>
+            <rect x="230" y="45" width="24" height="39" fill="var(--bar-gray)"/>
+          </svg>
+          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#8A8F98;"><span>2019</span><span>Jun 2026</span></div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="m-card">
+          <div class="m-head"><span class="m-name">Meta</span><span class="m-val">69%</span></div>
+          <svg viewBox="0 0 260 88" style="width:100%; height:88px;">
+            <text x="0" y="25" font-size="10" fill="#8A8F98" font-family="Geist, sans-serif">100%</text>
+            <line x1="0" y1="30" x2="260" y2="30" stroke="#111111" stroke-width="1.2"/>
+            <rect x="6"   y="62" width="24" height="22" fill="var(--bar-gray)"/>
+            <rect x="38"  y="64" width="24" height="20" fill="var(--bar-gray)"/>
+            <rect x="70"  y="66" width="24" height="18" fill="var(--bar-gray)"/>
+            <rect x="102" y="49" width="24" height="35" fill="var(--bar-gray)"/>
+            <rect x="134" y="62" width="24" height="22" fill="var(--bar-gray)"/>
+            <rect x="166" y="60" width="24" height="24" fill="var(--bar-gray)"/>
+            <rect x="198" y="50" width="24" height="34" fill="var(--bar-gray)"/>
+            <rect x="230" y="46" width="24" height="38" fill="var(--bar-gray)"/>
+          </svg>
+          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#8A8F98;"><span>2019</span><span>Jun 2026</span></div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="m-card">
+          <div class="m-head"><span class="m-name">Microsoft</span><span class="m-val">63%</span></div>
+          <svg viewBox="0 0 260 88" style="width:100%; height:88px;">
+            <text x="0" y="25" font-size="10" fill="#8A8F98" font-family="Geist, sans-serif">100%</text>
+            <line x1="0" y1="30" x2="260" y2="30" stroke="#111111" stroke-width="1.2"/>
+            <rect x="6"   y="68" width="24" height="16" fill="var(--bar-gray)"/>
+            <rect x="38"  y="67" width="24" height="17" fill="var(--bar-gray)"/>
+            <rect x="70"  y="66" width="24" height="18" fill="var(--bar-gray)"/>
+            <rect x="102" y="65" width="24" height="19" fill="var(--bar-gray)"/>
+            <rect x="134" y="64" width="24" height="20" fill="var(--bar-gray)"/>
+            <rect x="166" y="60" width="24" height="24" fill="var(--bar-gray)"/>
+            <rect x="198" y="55" width="24" height="29" fill="var(--bar-gray)"/>
+            <rect x="230" y="49" width="24" height="35" fill="var(--bar-gray)"/>
+          </svg>
+          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#8A8F98;"><span>2019</span><span>Jun 2026</span></div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Fuente: SEC filings (LTM a Jun 2026).</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: STACKED BAR DIRECT-LABEL (Social Capital) ==================== -->
+    <section class="slide paper">
+      <div>
+        <h2 class="s-title">Inversión venture en <span class="hl">robótica humanoide</span> se duplicó en 11 meses</h2>
+        <div style="margin-top:16px; display:flex; flex-direction:column; gap:6px; font-size:13.5px;">
+          <div style="display:flex; align-items:center; gap:18px;">
+            <span class="leg-item" style="width:170px; font-weight:500;"><i class="leg-sq" style="background:var(--accent);"></i>Empresas foco</span>
+            <span style="color:var(--muted);">60% del total en 2026 según Dealroom</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:18px;">
+            <span class="leg-item" style="width:170px; font-weight:500;"><i class="leg-sq" style="background:var(--bar-gray);"></i>Resto del mercado</span>
+            <span style="color:var(--muted);">Financiación global en startups de robótica, USD miles de millones</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:1; display:flex; align-items:center;">
+        <svg viewBox="0 0 960 310" class="tnum" style="width:100%; height:310px;">
+          <!-- Faint horizontal gridlines -->
+          <line x1="80" y1="60"  x2="920" y2="60"  stroke="#E3E2DC" stroke-width="1"/>
+          <line x1="80" y1="160" x2="920" y2="160" stroke="#E3E2DC" stroke-width="1"/>
+          <line x1="80" y1="260" x2="920" y2="260" stroke="#D5D4CE" stroke-width="1.2"/>
+
+          <!-- Y labels -->
+          <text x="66" y="64"  text-anchor="end" font-size="13" fill="#8A8F98">$10bn</text>
+          <text x="66" y="164" text-anchor="end" font-size="13" fill="#8A8F98">$5bn</text>
+          <text x="66" y="264" text-anchor="end" font-size="13" fill="#8A8F98">$0bn</text>
+
+          <!-- Bar 2025 ($4.8bn) -->
+          <rect x="230" y="164" width="160" height="96" fill="var(--bar-gray)"/>
+          <text x="310" y="150" text-anchor="middle" font-size="22" font-weight="600" fill="#111111">$4.8bn</text>
+          <text x="310" y="286" text-anchor="middle" font-size="14" fill="#6B7280">2025</text>
+
+          <!-- Bar 2026 ($11.9bn = $7.1bn accent + $4.8bn gray) -->
+          <rect x="610" y="22"  width="160" height="96"  fill="var(--bar-gray)"/>
+          <rect x="610" y="118" width="160" height="142" fill="var(--accent)"/>
+          <text x="690" y="12"  text-anchor="middle" font-size="22" font-weight="600" fill="#111111">$11.9bn</text>
+          <text x="690" y="196" text-anchor="middle" font-size="19" font-weight="500" fill="#FFFFFF">$7.1bn</text>
+          <text x="690" y="286" text-anchor="middle" font-size="14" fill="#6B7280">2026 (hasta Nov 23)</text>
+        </svg>
+      </div>
+
+      <div class="slide-footer">
+        <span>Fuente: Dealroom, corte Nov 2026.</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: ANNOTATED TIMELINE (01 · JUDGE style) ==================== -->
+    <section class="slide ice">
+      <div>
+        <h2 class="s-title">El veredicto ocurre antes de leer la primera palabra</h2>
+        <p class="s-sub">La percepción de calidad y confianza se fija en 50 ms y casi no cambia tras leer el contenido.</p>
+      </div>
+
+      <div style="flex:1; display:flex; align-items:center;">
+        <svg viewBox="0 0 1000 280" style="width:100%; height:280px;">
+          <!-- Shaded band -->
+          <rect x="175" y="108" width="330" height="72" fill="var(--accent-15)" rx="4"/>
+          <text x="340" y="96" text-anchor="middle" font-size="13" fill="#64748B">un parpadeo · 100 a 400 ms</text>
+
+          <!-- Main horizontal axis -->
+          <line x1="60" y1="144" x2="940" y2="144" stroke="#111111" stroke-width="2"/>
+          <line x1="60" y1="136" x2="60"  y2="152" stroke="#111111" stroke-width="2"/>
+
+          <!-- Dotted callout to accent card -->
+          <line x1="118" y1="36" x2="118" y2="132" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4,4"/>
+          <rect x="136" y="20" width="335" height="66" rx="10" fill="var(--accent)"/>
+          <text x="156" y="48" font-size="15" font-weight="600" fill="#FFFFFF">50 ms: el veredicto</text>
+          <text x="156" y="70" font-size="13.5" fill="rgba(255,255,255,0.85)">"barato" o "premium", ya decidido</text>
+
+          <!-- Nodes -->
+          <circle cx="118" cy="144" r="11" fill="var(--accent)"/>
+          <circle cx="600" cy="144" r="9"  fill="#FFFFFF" stroke="var(--accent)" stroke-width="3"/>
+          <circle cx="940" cy="144" r="9"  fill="#FFFFFF" stroke="#111111" stroke-width="2.5"/>
+
+          <!-- Axis labels -->
+          <text x="60"  y="182" text-anchor="middle" font-size="13" fill="#64748B">0 ms</text>
+          <text x="118" y="182" text-anchor="middle" font-size="13" fill="#64748B">50 ms</text>
+          <text x="600" y="182" text-anchor="middle" font-size="13" fill="#64748B">500 ms</text>
+          <text x="940" y="182" text-anchor="end"    font-size="13" fill="#64748B">varios segundos</text>
+
+          <!-- Bottom Callout 1 -->
+          <line x1="600" y1="154" x2="600" y2="205" stroke="#CBD5E1" stroke-width="1.5"/>
+          <rect x="498" y="205" width="215" height="60" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+          <text x="516" y="230" font-size="14" font-weight="600" fill="#111111">500 ms: mismo juicio</text>
+          <text x="516" y="250" font-size="12.5" fill="#64748B">más tiempo, mismo puntaje</text>
+
+          <!-- Bottom Callout 2 -->
+          <line x1="940" y1="154" x2="940" y2="205" stroke="#CBD5E1" stroke-width="1.5"/>
+          <rect x="758" y="205" width="205" height="60" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+          <text x="776" y="230" font-size="14" font-weight="600" fill="#111111">Leen el primer texto</text>
+          <text x="776" y="250" font-size="12.5" fill="#64748B">la decisión ya está tomada</text>
+        </svg>
+      </div>
+
+      <div class="slide-footer">
+        <span>Lindgaard, Fernandes, Dudek &amp; Brown (2006).</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: 2-COL CONTRAST (04 · WAIT style) ==================== -->
+    <section class="slide ice">
+      <div>
+        <h2 class="s-title">La gente valora el trabajo que puede ver</h2>
+        <p class="s-sub">Mismo resultado, mismo tiempo de espera. Uno se siente genérico; el otro se siente construido con oficio.</p>
+      </div>
+
+      <div class="compare-grid">
+        <div class="cmp-box">
+          <div class="cmp-eyebrow">Lo que muestran casi todas las apps</div>
+          <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px 0;">
+            <svg width="64" height="64" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="24" fill="none" stroke="#E2E8F0" stroke-width="5"/>
+              <path d="M32 8 A24 24 0 0 1 56 32" fill="none" stroke="#64748B" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+            <span style="font-size:17px; color:#64748B;">Cargando…</span>
+          </div>
+          <div style="font-size:14px; font-weight:600;">Se siente: no está pasando nada</div>
+        </div>
+
+        <div class="cmp-box featured">
+          <div class="cmp-eyebrow">Lo que muestra tu Design Language</div>
+          <ul class="check-list">
+            <li><span class="chk-dot">✓</span>Leyendo 14 referencias reales</li>
+            <li><span class="chk-dot">✓</span>Extrayendo tokens y jerarquía</li>
+            <li><span class="chk-dot">✓</span>Validando contraste y densidad</li>
+            <li style="color:#0F9D63; font-weight:600;"><span class="chk-dot" style="background:transparent; border:2px solid #0F9D63; color:#0F9D63;">◌</span>Compilando sistema de componentes…</li>
+          </ul>
+          <div style="font-size:14px; font-weight:600; color:#0F9D63;">Se siente: trabajo por el que vale la pena pagar</div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Buell &amp; Norton (2011), Management Science.</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: 5-STEP MONOCHROMATIC RAMP (TL;DR style) ==================== -->
+    <section class="slide ice">
+      <div>
+        <h2 class="s-title">Tokens, Primitivos, UI, Gráficos, Skill</h2>
+        <p class="s-sub">Los 5 niveles de tu Design Language desde la base atómica hasta la ejecución automática con agentes.</p>
+      </div>
+
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:flex-end;">
+        <div class="ramp-grid">
+          <div class="ramp-step" style="height:135px; background:#2952E3; color:#FFFFFF;">
+            <span class="ramp-title">Tokens</span>
+            <span class="ramp-desc">Paleta, fuentes y escala en un solo JSON</span>
+          </div>
+          <div class="ramp-step" style="height:175px; background:#0F9D63; color:#FFFFFF;">
+            <span class="ramp-title">Primitivos</span>
+            <span class="ramp-desc">Hairlines, pills, docks e inspectores</span>
+          </div>
+          <div class="ramp-step" style="height:215px; background:#E09A00; color:#FFFFFF;">
+            <span class="ramp-title">Software UI</span>
+            <span class="ramp-desc">Modo Dark T3 + Modo Light Folk</span>
+          </div>
+          <div class="ramp-step" style="height:255px; background:#D6407A; color:#FFFFFF;">
+            <span class="ramp-title">Data &amp; Decks</span>
+            <span class="ramp-desc">Repo de gráficos y slides 16:9</span>
+          </div>
+          <div class="ramp-step" style="height:295px; background:#0E94B0; color:#FFFFFF;">
+            <span class="ramp-title">Skill OS</span>
+            <span class="ramp-desc">Cualquier agente produce con tu sello</span>
+          </div>
+        </div>
+        <div class="ramp-labels">
+          <span>tokens.json</span>
+          <span>CSS + React</span>
+          <span>apps &amp; webs</span>
+          <span>HTML + Python</span>
+          <span>Agent_OS/skills</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Cada nivel se apoya en el anterior.</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- FLOATING DECK CONTROLS -->
+  <div class="deck-bar">
+    <button class="deck-btn" id="prev">← Anterior</button>
+    <span class="mono tnum" id="counter">01 / 06</span>
+    <button class="deck-btn" id="next">Siguiente →</button>
+    <span style="width:1px; height:16px; background:rgba(255,255,255,0.16);"></span>
+    <span style="font-size:11.5px; color:#A1A1AA;">Acento:</span>
+    <button class="swatch active" data-set-accent="cobalt" style="background:#1A3CE8" title="Azul Cobalto"></button>
+    <button class="swatch" data-set-accent="emerald" style="background:#059669" title="Esmeralda"></button>
+    <button class="swatch" data-set-accent="vermilion" style="background:#D94E2A" title="Terracota"></button>
+    <button class="swatch" data-set-accent="charcoal" style="background:#71717A" title="Grafito"></button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    let idx = 0;
+
+    function show(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      counter.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    }
+
+    document.getElementById('prev').addEventListener('click', () => show(idx - 1));
+    document.getElementById('next').addEventListener('click', () => show(idx + 1));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(idx + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(idx - 1); }
+    });
+
+    document.querySelectorAll('[data-set-accent]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-set-accent]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.documentElement.dataset.accent = btn.dataset.setAccent;
+      });
+    });
+  </script>
+</body>
+</html>

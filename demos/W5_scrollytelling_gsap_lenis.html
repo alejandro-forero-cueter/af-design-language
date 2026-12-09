@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es" data-accent="cobalt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W5 Scrollytelling</title>
+<link rel="stylesheet" href="_af.css">
+<style>
+  body{background:var(--paper);color:var(--ink);font-family:'Plus Jakarta Sans',var(--sans)}
+  .intro{min-height:92vh;display:flex;flex-direction:column;justify-content:center;max-width:980px;margin:0 auto;padding:0 32px}
+  .intro h1{font-size:clamp(44px,6.4vw,96px);letter-spacing:-.05em;line-height:.98;font-weight:600;margin:16px 0}
+  .intro h1 .em{color:var(--red)}
+  .intro p{font-size:20px;color:var(--ink2);max-width:640px;line-height:1.5}
+  .scroll-hint{margin-top:48px;font-family:var(--mono);font-size:12px;color:var(--ink3);letter-spacing:.1em}
+  .story{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:56px;max-width:1240px;margin:0 auto;padding:0 32px}
+  .steps .step{min-height:85vh;display:flex;align-items:center}
+  .steps .card{background:#fff;border-radius:14px;padding:26px 28px;font-size:18px;line-height:1.55;color:var(--ink2);border:1px solid var(--grid);opacity:.35;transition:opacity .4s}
+  .steps .card.on{opacity:1}
+  .steps .card b{color:var(--ink)} .steps .card .k{font-family:var(--mono);font-size:12px;color:var(--ink3);letter-spacing:.1em;display:block;margin-bottom:10px}
+  .sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center}
+  .chart{width:100%;background:#fff;border-radius:16px;padding:28px 30px 22px;border:1px solid var(--grid)}
+  .chart h3{margin:0;font-size:24px;letter-spacing:-.03em;font-weight:600;line-height:1.2}
+  .chart h3 .em{color:var(--amber)}
+  .chart .meta{display:flex;justify-content:space-between;margin-top:14px;font-size:11.5px;color:var(--ink3)}
+  svg text{font-family:'JetBrains Mono',monospace}
+  .outro{min-height:70vh;display:grid;place-items:center;text-align:center}
+  .outro h2{font-size:48px;letter-spacing:-.045em;font-weight:600;max-width:760px;line-height:1.05}
+  .progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:9}
+</style>
+</head>
+<body>
+<div class="progress" id="pr"></div>
+<section class="intro">
+  <h1>Cuánto pesa <span class="em">la comisión</span><br>en 20 años.</h1>
+  <p>Cinco fondos, mismo retorno bruto, distinta comisión. Baja para ver qué pasa en 20 años.</p>
+</section>
+
+<section class="story">
+  <div class="steps">
+    <div class="step"><div class="card">Cinco fondos con el <b>mismo retorno bruto</b> de 9% anual, $100M iniciales. La única diferencia: la comisión.</div></div>
+    <div class="step"><div class="card">A 20 años, el fondo de <b>0.1%</b> termina en casi el doble que el de 2.5%. Cada barra se recalcula con el scroll.</div></div>
+    <div class="step"><div class="card">La línea marca el <b>objetivo de $500M</b>. Solo dos fondos lo cruzan: verde los que llegan, rojo los que no.</div></div>
+    <div class="step"><div class="card">Conclusión: <b>la comisión es la única variable que controlas</b> con certeza.</div></div>
+  </div>
+  <div class="sticky"><div class="chart">
+    <h3 id="ttl">Mismo retorno, <span class="em">distinto final</span>.</h3>
+    <svg id="svg" viewBox="0 0 640 380" style="width:100%;margin-top:18px"></svg>
+    <div class="meta"><span>Fuente: cálculo propio, retorno bruto 9% E.A.</span></div>
+  </div></div>
+</section>
+<section class="outro"><h2>El gráfico no explica. <span style="color:var(--green)">La secuencia</span> explica.</h2></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const lenis=new Lenis({lerp:.09});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
+const A=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+const fees=[0.1,0.5,1.0,1.75,2.5],years=20,goal=500;
+const fv=(f,y)=>100*Math.pow(1+(0.09-f/100),y);
+const svg=document.getElementById('svg'),W=640,H=380,L=70,B=330,maxV=620;
+const Y=v=>B-v/maxV*290;
+let h=`<g>`;[0,200,400,600].forEach(v=>h+=`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E3E2DC"/><text x="${L-12}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#8A8A93">$${v}M</text>`);
+h+=`<line id="goal" x1="${L}" x2="${W}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="#111" stroke-dasharray="5 5" stroke-width="1.5" opacity="0"/><text id="goalt" x="${W}" y="${Y(goal)-8}" text-anchor="end" font-size="12" fill="#111" opacity="0">Objetivo $500M</text>`;
+fees.forEach((f,i)=>{const x=L+30+i*108;h+=`<rect id="b${i}" x="${x}" width="64" y="${B}" height="0" fill="#C7C9CE" rx="3"/><text id="t${i}" x="${x+32}" y="${B-8}" text-anchor="middle" font-size="13" font-weight="600" fill="#111"></text><text x="${x+32}" y="${B+22}" text-anchor="middle" font-size="12" fill="#52525B">${f}%</text>`});
+svg.innerHTML=h+`<text x="${L}" y="${B+46}" font-size="12" fill="#8A8A93">Comisión anual</text></g>`;
+const st={y:0};
+function draw(stage){fees.forEach((f,i)=>{const v=fv(f,st.y),r=document.getElementById('b'+i),t=document.getElementById('t'+i);r.setAttribute('y',Y(v));r.setAttribute('height',B-Y(v));const ins=B-Y(v)>32;t.setAttribute('y',ins?Y(v)+20:Y(v)-8);t.setAttribute('fill',ins?'#fff':'#111');t.textContent=st.y>0?'$'+Math.round(v):'';r.setAttribute('fill',stage>=2?(v>=goal?'#0F9D63':'#E03E3E'):['#2952E3','#0E94B0','#E09A00','#EA6A1F','#D6407A'][i])})}
+const cards=[...document.querySelectorAll('.card')];let stage=0;
+function setStage(s){stage=s;cards.forEach((c,i)=>c.classList.toggle('on',i===s));
+  gsap.to(st,{y:s===0?1:years,duration:1.2,ease:'power3.inOut',onUpdate:()=>draw(stage)});
+  gsap.to(['#goal','#goalt'],{opacity:s>=2?1:0,duration:.5});
+  document.getElementById('ttl').innerHTML=s===3?'La comisión es <span class="em" style="color:#0F9D63">lo único seguro</span>.':'Mismo retorno, <span class="em">distinto final</span>.'}
+cards.forEach((c,i)=>ScrollTrigger.create({trigger:c,start:'top 60%',end:'bottom 40%',onEnter:()=>setStage(i),onEnterBack:()=>setStage(i)}));
+ScrollTrigger.create({start:0,end:'max',onUpdate:s=>document.getElementById('pr').style.width=s.progress*100+'%'});
+setStage(0);
+</script>
+</body>
+</html>

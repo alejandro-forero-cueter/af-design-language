@@ -1,0 +1,105 @@
+/* AF Design Language v1.3 — Canonical CSS Variables */
+/* v1.3: paleta multicolor (spectrum + semánticos). Ver tokens.json > palette.rules */
+:root {
+  --af-blue:#2952E3; --af-green:#0F9D63; --af-red:#E03E3E; --af-amber:#E09A00;
+  --af-teal:#0E94B0; --af-pink:#D6407A; --af-orange:#EA6A1F;
+  --af-blue-soft:#DBEAFE; --af-green-soft:#DCFCE7; --af-red-soft:#FEE2E2; --af-amber-soft:#FEF3C7;
+  --af-teal-soft:#CFFAFE; --af-pink-soft:#FCE7F3; --af-orange-soft:#FFEDD5;
+  --af-pos:var(--af-green); --af-neg:var(--af-red); --af-warn:var(--af-amber); --af-info:var(--af-blue); --af-context:#9CA3AF;
+}
+[data-theme="dark"] {
+  --af-blue:#7B96FF; --af-green:#34D399; --af-red:#F87171; --af-amber:#FBBF24;
+  --af-teal:#22D3EE; --af-pink:#F472B6; --af-orange:#FB923C;
+  --af-blue-soft:rgba(123,150,255,.16); --af-green-soft:rgba(52,211,153,.16); --af-red-soft:rgba(248,113,113,.16); --af-amber-soft:rgba(251,191,36,.16);
+  --af-teal-soft:rgba(34,211,238,.16); --af-pink-soft:rgba(244,114,182,.16); --af-orange-soft:rgba(251,146,60,.16);
+}
+:root {
+  --af-font-sans: 'Geist', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --af-font-mono: 'JetBrains Mono', 'Geist Mono', ui-monospace, monospace;
+
+  /* Default Accent: Cobalt (override via data-accent) */
+  --af-accent: #1A3CE8;
+  --af-accent-soft: rgba(26, 60, 232, 0.14);
+  --af-accent-15: #DCE3FB;
+  --af-accent-30: #AABAF6;
+  --af-accent-55: #6682F0;
+  --af-accent-80: #3858EC;
+
+  /* Pack: Editorial Data Viz (Social Capital style, warm paper) */
+  --af-paper-bg: #F6F5F1;
+  --af-paper-card: #FFFFFF;
+  --af-paper-bar: #C7C9CE;
+  --af-paper-grid: #E3E2DC;
+
+  /* Pack: Concept Decks (01 · JUDGE style, cool ice) */
+  --af-ice-bg: #F2F5FA;
+  --af-ice-border: #CBD5E1;
+
+  /* Radii */
+  --af-radius-sm: 6px;
+  --af-radius-md: 10px;
+  --af-radius-lg: 14px;
+  --af-radius-bento: 20px;
+  --af-radius-pill: 999px;
+}
+
+[data-accent="emerald"] {
+  --af-accent: #059669;
+  --af-accent-soft: rgba(5, 150, 105, 0.14);
+  --af-accent-15: #D1FAE5;
+  --af-accent-30: #86EFAC;
+  --af-accent-55: #34D399;
+  --af-accent-80: #10B981;
+}
+
+[data-accent="vermilion"] {
+  --af-accent: #D94E2A;
+  --af-accent-soft: rgba(217, 78, 42, 0.14);
+  --af-accent-15: #FCE2DA;
+  --af-accent-30: #F5B4A1;
+  --af-accent-55: #EB8366;
+  --af-accent-80: #E16341;
+}
+
+[data-accent="charcoal"] {
+  --af-accent: #18181B;
+  --af-accent-soft: rgba(24, 24, 27, 0.10);
+  --af-accent-15: #E4E4E7;
+  --af-accent-30: #A1A1AA;
+  --af-accent-55: #71717A;
+  --af-accent-80: #3F3F46;
+}
+
+/* Pack: Software Dark (T3 Code + Vercel) */
+[data-theme="dark"] {
+  --af-bg: #000000;
+  --af-bg-sidebar: #09090B;
+  --af-bg-elevated: #111113;
+  --af-bg-hover: rgba(255, 255, 255, 0.045);
+  --af-bg-active: rgba(255, 255, 255, 0.08);
+  --af-text: #F4F4F5;
+  --af-text-secondary: #A1A1AA;
+  --af-text-muted: #63636B;
+  --af-line: rgba(255, 255, 255, 0.085);
+  --af-line-strong: rgba(255, 255, 255, 0.16);
+  --af-cta-bg: #FFFFFF;
+  --af-cta-fg: #000000;
+}
+
+/* Pack: Software Light (Folk CRM + Mobbin) */
+[data-theme="light"] {
+  --af-bg: #FFFFFF;
+  --af-bg-sidebar: #F9F9F8;
+  --af-bg-elevated: #F5F5F5;
+  --af-bg-hover: rgba(0, 0, 0, 0.032);
+  --af-bg-active: rgba(0, 0, 0, 0.055);
+  --af-text: #111111;
+  --af-text-secondary: #52525B;
+  --af-text-muted: #9CA3AF;
+  --af-line: #EBEBEB;
+  --af-line-strong: #D4D4D8;
+  --af-cta-bg: #111111;
+  --af-cta-fg: #FFFFFF;
+}
+
+.af-tnum { font-variant-numeric: tabular-nums; }

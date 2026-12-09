@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es" data-accent="cobalt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M1 Kinetic Type</title>
+<link rel="stylesheet" href="_af.css">
+<style>
+  html,body{height:100%;background:#000;overflow:hidden}
+  .stage{position:fixed;inset:0;display:grid;place-items:center}
+  .frame{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;background:#000;color:#fff;overflow:hidden;font-size:min(1vw,1.778vh)}
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 8em}
+  .s1 h1{font-size:8.4em;letter-spacing:-.055em;line-height:.95;font-weight:600;margin:0}
+  .s1 .em{color:var(--a55)}
+  .s2{align-items:flex-start}
+  .s2 .num{font-size:22em;font-weight:600;letter-spacing:-.07em;line-height:.85;color:#fff}
+  .s2 .num .pct{color:#34D399}
+  .s2 .cap{font-size:2.4em;color:#C8C8D0;margin-top:1em;letter-spacing:-.01em}
+  .s3{align-items:center;text-align:center}
+  .s3 .line{height:3px;background:linear-gradient(90deg,#7B96FF 0 33%,#34D399 33% 66%,#FBBF24 66%);width:0;margin-bottom:3em}
+  .s3 .t{font-size:5em;letter-spacing:-.045em;font-weight:600}
+  .s3 .wm{font-family:var(--mono);font-size:1.3em;letter-spacing:.2em;color:#8E8E99;margin-top:2em}
+  .hud{position:absolute;left:2.4em;right:2.4em;top:2em;display:flex;justify-content:space-between;font-family:var(--mono);font-size:1.1em;letter-spacing:.12em;color:#5b5b66}
+  .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent)}
+  .ctl{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:12px;color:#8E8E99;display:flex;gap:8px;z-index:5}
+  .ctl button{all:unset;white-space:nowrap;cursor:pointer;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 12px}
+  .ctl button:hover{color:#fff}
+</style>
+</head>
+<body>
+<div class="stage"><div class="frame" id="frame">
+  <div class="scene s1"><h1 id="h1">Invertir no es<br><span style="color:#F87171">adivinar</span>. Es <span style="color:#34D399">medir</span>.</h1></div>
+  <div class="scene s2" style="opacity:0"><div class="num"><span id="n">0.0</span><span class="pct">%</span></div><div class="cap" id="cap">Retorno del portafolio en 2026</div></div>
+  <div class="scene s3" style="opacity:0"><div class="line" id="ln"></div><div class="t" id="t3">Una sola cifra. Una sola idea.</div></div>
+  <div class="bar" id="bar"></div>
+</div></div>
+<div class="ctl"><button id="pp">❚❚ pausa</button><button id="rs">↺ reiniciar</button><span style="padding:5px 0;white-space:nowrap">Timeline determinístico → MP4</span></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
+<script>
+gsap.registerPlugin(SplitText);
+document.fonts.ready.then(()=>{
+  const s1=SplitText.create('#h1',{type:'words,chars',mask:'words'});
+  const s3=SplitText.create('#t3',{type:'words',mask:'words'});
+  const n={v:0};
+  const tl=gsap.timeline({repeat:-1,repeatDelay:.6,onUpdate(){document.getElementById('bar').style.width=(tl.progress()*100)+'%'}});
+  tl.from(s1.words,{yPercent:110,duration:.9,stagger:.07,ease:'expo.out'})
+    .to(s1.words,{yPercent:-110,duration:.6,stagger:.03,ease:'expo.in'},'+=1.4')
+    .set('.s1',{opacity:0}).set('.s2',{opacity:1})
+    .from('.s2 .num',{y:'30%',opacity:0,duration:.8,ease:'expo.out'})
+    .to(n,{v:18.4,duration:1.6,ease:'power3.out',onUpdate:()=>document.getElementById('n').textContent=n.v.toFixed(1)},'<')
+    .from('#cap',{opacity:0,y:20,duration:1,ease:'power2.out'},'<.4')
+    .to('.s2',{opacity:0,filter:'blur(10px)',duration:.5},'+=1.2')
+    .set('.s3',{opacity:1})
+    .to('#ln',{width:'30%',duration:.8,ease:'expo.inOut'})
+    .from(s3.words,{yPercent:110,duration:.8,stagger:.06,ease:'expo.out'},'-=.3')
+    
+    .to('.s3',{opacity:0,duration:.6},'+=1.6')
+    .set(['.s2','.s3'],{opacity:0,filter:'none'}).set('.s1',{opacity:1});
+  window.__tl=tl; window.__seek=t=>{tl.pause();tl.seek(t,false)};
+  const q=new URLSearchParams(location.search);if(q.has('t'))window.__seek(+q.get('t'));
+  document.getElementById('pp').onclick=e=>{tl.paused(!tl.paused());e.target.textContent=tl.paused()?'▶ play':'❚❚ pausa'};
+  document.getElementById('rs').onclick=()=>tl.restart();
+});
+</script>
+</body>
+</html>

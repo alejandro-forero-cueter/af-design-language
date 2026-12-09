@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es" data-accent="cobalt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M2 Data Motion</title>
+<link rel="stylesheet" href="_af.css">
+<style>
+  html,body{height:100%;background:#E9E8E3;overflow:hidden}
+  .stage{position:fixed;inset:0;display:grid;place-items:center}
+  .frame{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;background:var(--paper);color:var(--ink);overflow:hidden;font-size:min(1vw,1.778vh);font-family:'Plus Jakarta Sans',var(--sans)}
+  .hd{position:absolute;left:6em;right:6em;top:5em}
+  .hd .k{font-family:var(--mono);font-size:1.2em;letter-spacing:.14em;color:var(--ink3)}
+  .hd h1{font-size:4.4em;letter-spacing:-.045em;font-weight:600;margin:.35em 0 0;line-height:1.05}
+  .hd h1 .em{color:var(--accent)}
+  .race{position:absolute;left:6em;width:48em;top:22em;height:30em}
+  .row{position:absolute;left:0;right:0;height:4.6em;display:flex;align-items:center;will-change:transform}
+  .row .nm{width:10em;font-size:1.5em;color:var(--ink2)}
+  .row .bar{height:3.2em;border-radius:.3em;background:var(--bar)}
+  .row.hl .bar{background:var(--accent)} .row.hl .nm{color:var(--ink);font-weight:600}
+  .row .v{font-family:var(--mono);font-size:1.4em;margin-left:.8em;font-variant-numeric:tabular-nums}
+  .yr{position:absolute;left:6em;top:53em;font-family:var(--mono);font-size:6em;letter-spacing:-.04em;color:#D9D8D2;font-weight:600}
+  .line{position:absolute;right:6em;top:22em;width:34em;height:30em;background:#fff;border-radius:1.2em;padding:2.2em}
+  .line .t,.line .s{position:relative;margin-left:auto;text-align:right}
+  .line .t{font-size:1.5em;font-weight:600;letter-spacing:-.02em}
+  .line .s{font-size:1.2em;color:var(--ink3);margin-top:.3em}
+  .line svg{position:absolute;left:2.2em;right:2.2em;bottom:2.2em;width:calc(100% - 4.4em);height:20em;overflow:visible}
+  .ft{position:absolute;left:6em;right:6em;bottom:3em;display:flex;justify-content:space-between;font-size:1.1em;color:var(--ink3)}
+  .big{position:absolute;left:.45em;top:1.4em;font-size:4.2em;font-weight:600;letter-spacing:-.05em;color:var(--green);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="stage"><div class="frame">
+  <div class="hd"><h1>El S&amp;P 500 pasó al <span class="em">primer lugar</span> en 2024.</h1></div>
+  <div class="race" id="race"></div>
+  <div class="yr" id="yr">2022</div>
+  <div class="line"><div class="t">Valor del portafolio</div><div class="s">Millones COP, 2022–2026</div>
+    <div class="big" id="big">$0M</div>
+    <svg viewBox="0 0 400 200" preserveAspectRatio="none"><line x1="0" x2="400" y1="200" y2="200" stroke="#E3E2DC"/><path id="lp" fill="none" stroke="#0F9D63" stroke-width="2.5" vector-effect="non-scaling-stroke"/><circle id="dot" r="5" fill="#0F9D63"/></svg>
+  </div>
+  <div class="ft"><span>Fuente: datos ilustrativos para demo</span></div>
+</div></div>
+<script type="module">
+import { animate, createTimeline, svg, utils } from 'https://cdn.jsdelivr.net/npm/animejs@4.0.2/+esm';
+const years=[2022,2023,2024,2025,2026];
+const data={'VOO · S&P 500':[40,62,98,104,118],'FIC Renta Fija':[70,76,80,81,82],'PFBCOLOM':[52,48,55,58,61],'CDT 360d':[60,50,35,28,24],'QQQ':[15,24,31,38,43]};
+const names=Object.keys(data),race=document.getElementById('race');
+const COL=['#2952E3','#0F9D63','#E09A00','#E03E3E','#0E94B0'];
+const rows=names.map((n,ix)=>{const r=document.createElement('div');r.className='row'+(n.startsWith('VOO')?' hl':'');r.innerHTML=`<span class="nm"><b style="color:${COL[ix]}">●</b> ${n}</span><span class="bar" style="background:${COL[ix]}"></span><span class="v"></span>`;race.appendChild(r);return r});
+function frame(t){ // t en [0,4]
+  const i=Math.min(3,Math.floor(t)),f=t-i;
+  const vals=names.map(n=>data[n][i]+(data[n][Math.min(4,i+1)]-data[n][i])*f);
+  const order=[...vals.keys()].sort((a,b)=>vals[b]-vals[a]);
+  order.forEach((k,rank)=>{const r=rows[k];r.style.transform=`translateY(${rank*6}em)`;r.querySelector('.bar').style.width=(vals[k]/120*21)+'em';r.querySelector('.v').textContent='$'+vals[k].toFixed(0)+'M'});
+  document.getElementById('yr').textContent=years[Math.round(t)];
+}
+const pts=[[0,155],[50,150],[100,128],[150,132],[200,96],[250,80],[300,62],[350,40],[400,18]];
+document.getElementById('lp').setAttribute('d','M'+pts.map(p=>p.join(' ')).join(' L'));
+const [draw]=svg.createDrawable('#lp');
+const st={t:0,v:0},dot=document.getElementById('dot');
+utils.set(dot,{opacity:0});
+const tl=createTimeline({loop:true,loopDelay:1200,defaults:{ease:'inOutQuad'}});
+tl.add(st,{t:[0,4],duration:6000,onUpdate:()=>{frame(st.t);const k=st.t/4*8,i=Math.min(7,Math.floor(k)),f=k-i;dot.setAttribute('cx',pts[i][0]+(pts[i+1][0]-pts[i][0])*f);dot.setAttribute('cy',pts[i][1]+(pts[i+1][1]-pts[i][1])*f)}},0)
+  .add(draw,{draw:['0 0','0 1'],duration:6000},0)
+  .add(dot,{opacity:[0,1],duration:300},0)
+  .add(st,{v:[0,482.6],duration:6000,ease:'outQuart',onUpdate:()=>document.getElementById('big').textContent='$'+st.v.toFixed(1)+'M'},0)
+  .add('.row.hl .bar',{scaleY:[1,1.15,1],duration:600},6000);
+window.__tl=tl; window.__seek=ms=>{tl.pause();tl.seek(ms)};
+const q=new URLSearchParams(location.search);if(q.has('t'))window.__seek(+q.get('t')); else frame(0);
+</script>
+</body>
+</html>

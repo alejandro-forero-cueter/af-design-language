@@ -1,0 +1,169 @@
+<title>AF Design Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: herramienta de revisión personal, pack software_light (Folk + Mobbin)
+   IDEA una mesa de revisión: cada pieza es una ficha con su prueba visual y un veredicto
+   PICTURE los screenshots/videos reales, grandes, en tarjetas bento #F5F5F5
+   COLOUR blanco + sidebar #F9F9F8, tinta #111, acento cobalt #1A3CE8; pills semánticas pastel
+   TYPE Geist + JetBrains Mono (cifras y metadatos)
+   LAYOUT barra superior con conteo y filtros; grilla 2 col en laptop, 1 col en teléfono */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFFFFF,#000000);--side:light-dark(#F9F9F8,#09090B);--bento:light-dark(#F5F5F5,#111113);
+--ink:light-dark(#111111,#FFFFFF);--ink2:light-dark(#52525B,#C8C8D0);--ink3:light-dark(#8A8A93,#8E8E99);
+--line:light-dark(#EBEBEB,rgba(255,255,255,.12));--line2:light-dark(#D4D4D8,rgba(255,255,255,.24));
+--accent:light-dark(#1A3CE8,#6682F0);--asoft:light-dark(rgba(26,60,232,.10),rgba(102,130,240,.18));
+--ok-bg:light-dark(#DCFCE7,rgba(16,185,129,.18));--ok-fg:light-dark(#166534,#6EE7B7);
+--mb-bg:light-dark(#FEF3C7,rgba(245,158,11,.18));--mb-fg:light-dark(#92400E,#FCD34D);
+--no-bg:light-dark(#FEE2E2,rgba(239,68,68,.18));--no-fg:light-dark(#991B1B,#FCA5A5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 'Geist',system-ui,sans-serif;overflow-x:clip;margin:0}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:36px 20px}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.04em;font-weight:600;margin:0}
+.lead{color:var(--ink2);max-width:760px;margin:12px 0 0;font-size:16px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:12px}
+.tally{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:500;white-space:nowrap}
+.p-ok{background:var(--ok-bg);color:var(--ok-fg)}.p-mb{background:var(--mb-bg);color:var(--mb-fg)}.p-no{background:var(--no-bg);color:var(--no-fg)}.p-pe{background:var(--bento);color:var(--ink2)}
+.prog{flex:1 1 160px;height:6px;border-radius:99px;background:var(--bento);display:flex;overflow:hidden;min-width:120px}
+.prog i{display:block;height:100%}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;width:100%}
+.tabs button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;font-size:13.5px;color:var(--ink2)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs button:focus-visible{outline:2px solid var(--accent)}
+.status{font-size:12.5px;color:var(--ink3);margin-left:auto}
+h2{font-size:22px;letter-spacing:-.02em;font-weight:600;margin:40px 0 4px}
+.h2sub{color:var(--ink3);margin:0 0 18px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid.refs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--bento);border-radius:20px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px}
+.card[data-s=ok]{box-shadow:inset 0 0 0 2px var(--ok-fg)}.card[data-s=no]{opacity:.62}
+.media{position:relative;border-radius:12px;overflow:hidden;background:var(--side);aspect-ratio:16/10}
+.media img,.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.thumbs button{all:unset;cursor:pointer;font-size:12px;padding:3px 9px;border-radius:999px;color:var(--ink2);border:1px solid var(--line2)}
+.thumbs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.top{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.card h3{margin:0;font-size:17px;letter-spacing:-.015em;font-weight:600}
+.cat{font-size:11.5px;color:var(--ink3);white-space:nowrap}
+.src{display:flex;gap:6px;flex-wrap:wrap}
+.src span{font-size:12px;background:var(--bg);border-radius:999px;padding:2px 9px;color:var(--ink2);white-space:nowrap}
+.take{margin:0;color:var(--ink2);font-size:14px}
+.rule{margin:0;font-size:13.5px;border-left:2px solid var(--accent);padding-left:10px;color:var(--ink)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.acts button{all:unset;cursor:pointer;font-size:13.5px;font-weight:500;padding:7px 13px;border-radius:999px;background:var(--bg);color:var(--ink2);min-height:20px}
+.acts button:hover{color:var(--ink)}.acts button:focus-visible{outline:2px solid var(--accent)}
+.acts button[data-v=ok][aria-pressed=true]{background:var(--ok-bg);color:var(--ok-fg)}
+.acts button[data-v=mb][aria-pressed=true]{background:var(--mb-bg);color:var(--mb-fg)}
+.acts button[data-v=no][aria-pressed=true]{background:var(--no-bg);color:var(--no-fg)}
+.acts a{margin-left:auto;font-size:13.5px;color:var(--accent);text-decoration:none;white-space:nowrap}
+textarea{width:100%;font:15px/1.45 'Geist',sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;resize:vertical;min-height:40px}
+.saved{font-size:12px;color:var(--ink3);min-height:16px}
+.how{margin:48px 0 60px;border-top:1px solid var(--line);padding-top:24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.how b{display:block;margin-bottom:4px}.how p{margin:0;color:var(--ink2);font-size:14px}
+.how code{font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--bento);padding:1px 6px;border-radius:5px}
+@media(max-width:900px){.grid.refs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.grid,.grid.refs{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}.status{margin-left:0;width:100%}}
+</style>
+
+<header class="wrap">
+  <h1>Lab de diseño: 13 demos y 30 repos para revisar</h1>
+  <p class="lead">Cada ficha tiene la prueba visual real. Marca Aprobar, Quizás o Rechazar y deja una nota si quieres. Lo que apruebes entra a la skill <span class="mono">af-design-language</span> como regla, plantilla o componente.</p>
+  <p class="lead">Actualizado 8 dic 2026: revisiones leídas y aplicadas. Los demos ya usan la paleta multicolor y no llevan etiquetas decorativas (pills, eyebrows, encabezados corridos ni marquilla).</p>
+</header>
+<div class="bar"><div class="wrap">
+  <div class="tally" id="tally"></div>
+  <div class="prog" id="prog" aria-hidden="true"></div>
+  <span class="status" id="status">Conectando…</span>
+  <div class="tabs" id="tabs" role="group" aria-label="Filtrar"></div>
+</div></div>
+
+<main class="wrap">
+  <section id="sec-demos"><h2>Demos construidos con tu design language</h2><p class="h2sub">Abre cada uno en vivo: son interactivos (teclado, clics, scroll). Los de motion traen video.</p><div class="grid" id="demos"></div></section>
+  <section id="sec-refs"><h2>Repos de referencia</h2><p class="h2sub">Sitio oficial de cada proyecto. Estrellas de GitHub al 8 dic 2026. Aprobar = estudiar o adoptar para futuros proyectos.</p><div class="grid refs" id="refs"></div></section>
+  <div class="how">
+    <div><b>1. Revisa</b><p>Todo queda guardado al instante para ti y para Claude. Puedes volver cuando quieras.</p></div>
+    <div><b>2. Avísame</b><p>Escribe <code>procesa aprobaciones del lab</code> en el chat.</p></div>
+    <div><b>3. Se integra</b><p>Actualizo tokens, <code>feedback_log.md</code>, la lista negra y <code>SKILL.md</code>, y muevo lo aprobado a <code>demos/</code>.</p></div>
+  </div>
+</main>
+
+<script>
+{
+const D=[
+ {id:'P1',cat:'Presentaciones',t:'Deck conceptual con reveal.js',src:['reveal.js 72.7k ★','MIT'],shots:['P1_a','P1_b','P1_c'],demo:'P1_reveal_concept_deck.html',take:'Fragments (revelar 1 idea por clic), auto-animate entre slides, vista general con ESC, export PDF.',rule:'Plantilla HTML oficial para concept_decks: reveal.js + tokens AF, 1440×810.'},
+ {id:'P2',cat:'Presentaciones',t:'Keynote oscuro estilo Slidev',src:['Slidev 49.8k ★','GSAP 32k ★'],shots:['P2_a','P2_b','P2_c'],demo:'P2_dark_keynote_slidev.html',take:'Código que se transforma entre clics (magic move), contadores animados, dock de navegación.',rule:'Nueva variante de deck software_dark para charlas técnicas y demos de producto.'},
+ {id:'W1',cat:'Web',t:'Landing oscura con patrones Magic UI',src:['shadcn/ui 130k ★','Magic UI 24k ★'],shots:['W1_a','W1_b'],demo:'W1_landing_dark_magicui.html',take:'Announcement pill con brillo, patrón de puntos con máscara, marquee, ticker numérico, bento con border beam, dock.',rule:'Plantilla de landing software_dark; border beam máximo 1 por página.'},
+ {id:'W2',cat:'Web',t:'Dashboard light estilo Tremor',src:['Tremor 3.8k ★','ECharts 67.9k ★'],shots:['W2_a'],demo:'W2_dashboard_light_tremor.html',take:'KPI con delta pill y sparkline, BarList, Tracker de 90 días, CategoryBar, inspector a la derecha.',rule:'Componentes base de MisFinanzas / terminal de inversión en software_light.'},
+ {id:'W3',cat:'Web',t:'Sitio de documentación',src:['Fumadocs 13.8k ★','Nextra 14k ★'],shots:['W3_a','W3_b'],demo:'W3_docs_fumadocs.html',take:'Sidebar, TOC con scroll-spy, tabs de código, callouts, pasos numerados, ⌘K y tema claro/oscuro.',rule:'Plantilla de docs para proyectos y skills (incluida la propia doc del design language).'},
+ {id:'W4',cat:'Web',t:'Componentes: cmdk, Sonner, Vaul',src:['Sonner 13.5k ★','Vaul 8.8k ★','cmdk'],shots:['W4_a','W4_b'],video:'W4',demo:'W4_components_cmdk_sonner_vaul.html',take:'Command palette, toasts apilados que se expanden, drawer que escala el fondo, tabs con resorte, combobox.',rule:'Lista de componentes aprobados para software_dark/light.'},
+ {id:'W5',cat:'Web',t:'Scrollytelling editorial',src:['GSAP ScrollTrigger','Lenis 17.7k ★'],shots:['W5_a','W5_b','W5_c'],video:'W5',demo:'W5_scrollytelling_gsap_lenis.html',take:'Gráfico fijo que cambia mientras lees (estilo NYT/Pudding), scroll suave, barra de progreso.',rule:'Nuevo formato editorial_dataviz para análisis largos e informes web.'},
+ {id:'D1',cat:'Documentos',t:'Informe paginado con Paged.js',src:['Paged.js 1.6k ★','MIT'],shots:['D1_a'],demo:'D1_paged_report.html',take:'HTML → PDF con encabezados corridos, "página X de Y", notas al pie reales y portada.',rule:'Pipeline de informes PDF (estudios, reportes trimestrales) sin Word.'},
+ {id:'D2',cat:'Documentos',t:'Memo one-pager estilo Typst',src:['Typst 57.9k ★','rough-notation 9.8k ★'],shots:['D2_a'],demo:'D2_onepager_memo_typst.html',take:'Rieles de sección, fila de cifras, caja de decisión en acento. Anotaciones a mano opcionales.',rule:'Plantilla de memo de decisión. Decidir si las anotaciones a mano entran o van a la lista negra.'},
+ {id:'M1',cat:'Motion',t:'Tipografía cinética',src:['GSAP SplitText','Hyperframes 97.6k ★'],shots:['M1_a','M1_b','M1_c'],video:'M1',demo:'M1_kinetic_type_gsap.html',take:'Palabras que entran con máscara, cifra que cuenta, cierre con firma. Timeline determinístico renderizable a MP4.',rule:'Estilo de motion para skill motion-video-ai: negro, Geist, 1 acento.'},
+ {id:'M2',cat:'Motion',t:'Motion de datos',src:['anime.js 75.6k ★','MIT'],shots:['M2_a','M2_b'],video:'M2',demo:'M2_data_motion_animejs.html',take:'Bar race que reordena, línea que se dibuja, contador sincronizado. Papel cálido.',rule:'Plantilla de video corto de datos (redes, clases).'},
+ {id:'M3',cat:'Motion',t:'Micro-interacciones con resorte',src:['Motion 36.2k ★','Animate UI 5.3k ★'],shots:['M3_a'],video:'M3',demo:'M3_micro_interactions_motion.html',take:'Press con resorte, número que rueda, isla dinámica, reordenar con FLIP, View Transitions nativas.',rule:'Curvas spring estándar como tokens de motion (--spring, --spring-soft).'},
+ {id:'V1',cat:'Gráficos',t:'Gráficos editoriales con Observable Plot',src:['Observable Plot 5.5k ★','D3 114k ★'],shots:['V1_a'],demo:'V1_editorial_charts_plot.html',take:'Línea anotada, dumbbell, barra apilada con etiqueta directa, small multiples con umbral.',rule:'Plot como motor web de editorial_dataviz (equivalente a charts_style.py en Python).'},
+ {id:'V2',cat:'Gráficos',t:'Diagramas con Mermaid',src:['Mermaid 91.4k ★','MIT'],shots:['V2_a'],demo:'V2_diagrams_mermaid.html',take:'Flujo, matriz de prioridades y secuencia escritos como texto, con tema AF.',rule:'themeVariables de Mermaid en tokens.json para decks, docs y memos.'}
+];
+const R=[
+ ['revealjs','Presentaciones','reveal.js','72.7k','MIT','Motor de decks HTML maduro, export PDF'],['slidev','Presentaciones','Slidev','49.8k','MIT','Decks en Markdown + Vue, magic move'],['marp','Presentaciones','Marp','12.8k','MIT','Markdown → PDF/PPTX con temas CSS'],
+ ['shadcn','Web','shadcn/ui','130.3k','MIT','Base de componentes copiables'],['magicui','Web','Magic UI','24.1k','MIT','Efectos animados sobre shadcn'],['reactbits','Web','React Bits','53.8k','MIT + Commons Clause','Fondos y textos animados (muchos gimmicky)'],
+ ['tremor','Web','Tremor','3.8k','Apache-2.0','KPIs y charts de dashboard'],['heroui','Web','HeroUI','31.4k','MIT','Librería completa con Tailwind v4'],['animateui','Web','Animate UI','5.3k','MIT','Primitivas Radix animadas'],
+ ['motionprimitives','Web','Motion Primitives','7.2k','MIT','Bloques animados sobrios'],['fumadocs','Web','Fumadocs','13.8k','MIT','Framework de documentación'],['cmdk','Web','cmdk','n/d','MIT','Command palette'],
+ ['sonner','Web','Sonner','13.5k','MIT','Toasts'],['vaul','Web','Vaul','8.8k','MIT','Drawer móvil'],['lenis','Web','Lenis','17.7k','MIT','Scroll suave'],
+ ['motion','Motion','Motion','36.2k','MIT','Animación con resortes para React/JS'],['gsap','Motion','GSAP','32.0k','Gratis (licencia propia)','Timelines, SplitText, ScrollTrigger'],['animejs','Motion','anime.js','75.6k','MIT','Motor de animación ligero'],
+ ['remotion','Motion','Remotion','78.5k','Licencia propia (empresas pagan)','Video con React'],['motioncanvas','Motion','Motion Canvas','20.8k','MIT','Animaciones explicativas con código'],['hyperframes','Motion','Hyperframes','97.6k','Verificar','HTML + GSAP → MP4 con agentes'],
+ ['typst','Documentos','Typst','57.9k','Apache-2.0','Tipografía tipo LaTeX, moderno'],['quarto','Documentos','Quarto','6.3k','MIT','Reportes y libros desde Markdown'],['pagedjs','Documentos','Paged.js','1.6k','MIT','CSS Paged Media → PDF'],
+ ['observableplot','Gráficos','Observable Plot','5.5k','ISC','Gráficos editoriales concisos'],['echarts','Gráficos','Apache ECharts','67.9k','Apache-2.0','Charts interactivos completos'],['mermaid','Gráficos','Mermaid','91.4k','MIT','Diagramas desde texto'],
+ ['excalidraw','Gráficos','Excalidraw','137.1k','MIT','Pizarra estilo dibujado a mano'],['tldraw','Gráficos','tldraw','51.8k','Licencia propia (marca de agua)','Canvas infinito SDK'],['roughnotation','Gráficos','Rough Notation','9.8k','MIT','Anotaciones a mano animadas']
+].map(([k,cat,t,st,lic,take])=>({id:'R_'+k,cat,t,src:[st+' ★',lic],shots:[k],ref:true,take}));
+const ALL=[...D,...R],CATS=['Todos','Presentaciones','Web','Documentos','Motion','Gráficos','Pendientes'];
+const S={};let filter='Todos',db=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LBL={ok:'Aprobar',mb:'Quizás',no:'Rechazar'};
+function card(x){
+  const img=x.ref?`img/r_${x.shots[0]}.webp`:`img/s_${x.shots[0]}.webp`;
+  const th=x.ref?'':`<div class="thumbs">${x.shots.map((s,i)=>`<button aria-pressed="${i===0}" data-img="img/s_${s}.webp">Vista ${i+1}</button>`).join('')}${x.video?`<button aria-pressed="false" data-vid="videos/${x.video}.mp4">▶ Video</button>`:''}</div>`;
+  return `<article class="card" id="c-${x.id}" data-cat="${x.cat}"><div class="media"><img src="${img}" alt="${esc(x.t)}" loading="lazy"></div>${th}
+  <div class="top"><h3>${esc(x.t)}</h3><span class="cat">${x.cat}</span></div>
+  <div class="src">${x.src.map(s=>`<span>${esc(s)}</span>`).join('')}</div>
+  <p class="take">${esc(x.take)}</p>${x.rule?`<p class="rule">${esc(x.rule)}</p>`:''}
+  <div class="acts">${['ok','mb','no'].map(v=>`<button data-v="${v}" aria-pressed="false">${LBL[v]}</button>`).join('')}${x.demo?`<a href="demos/${x.demo}" target="_blank" rel="noopener">Abrir en vivo ↗</a>`:''}</div>
+  <textarea id="n-${x.id}" rows="1" placeholder="Nota (opcional): qué cambiarías"></textarea><div class="saved" id="sv-${x.id}"></div></article>`}
+document.getElementById('demos').innerHTML=D.map(card).join('');
+document.getElementById('refs').innerHTML=R.map(card).join('');
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=CATS.map(c=>`<button aria-pressed="${c===filter}">${c}</button>`).join('');
+tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.textContent;tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));applyFilter()};
+function applyFilter(){ALL.forEach(x=>{const el=document.getElementById('c-'+x.id);el.hidden=!(filter==='Todos'||x.cat===filter||(filter==='Pendientes'&&!S[x.id]?.status))});
+  ['demos','refs'].forEach(g=>document.getElementById('sec-'+g).hidden=![...document.getElementById(g).children].some(c=>!c.hidden))}
+function paint(id){const x=S[id]||{},el=document.getElementById('c-'+id);if(!el)return;el.dataset.s=x.status||'';
+  el.querySelectorAll('.acts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===x.status));
+  const ta=document.getElementById('n-'+id);if(document.activeElement!==ta)ta.value=x.note||''}
+function tally(){const c={ok:0,mb:0,no:0};ALL.forEach(x=>{const s=S[x.id]?.status;if(s)c[s]++});const pe=ALL.length-c.ok-c.mb-c.no;
+  document.getElementById('tally').innerHTML=`<span class="pill p-ok">${c.ok} aprobados</span><span class="pill p-mb">${c.mb} quizás</span><span class="pill p-no">${c.no} rechazados</span><span class="pill p-pe">${pe} pendientes</span>`;
+  const t=ALL.length;document.getElementById('prog').innerHTML=`<i style="width:${c.ok/t*100}%;background:var(--ok-fg)"></i><i style="width:${c.mb/t*100}%;background:var(--mb-fg)"></i><i style="width:${c.no/t*100}%;background:var(--no-fg)"></i>`;if(filter==='Pendientes')applyFilter()}
+async function save(id,patch){const cur={...(S[id]||{}),...patch,updatedAt:new Date().toISOString()};S[id]=cur;paint(id);tally();
+  const sv=document.getElementById('sv-'+id);
+  if(!db){sv.textContent='Guardado solo en este navegador';try{localStorage.setItem('aflab',JSON.stringify(S))}catch(e){}return}
+  sv.textContent='Guardando…';
+  try{await db.collection('reviews').doc(id).set({status:cur.status||'',note:cur.note||'',title:ALL.find(x=>x.id===id).t,updatedAt:cur.updatedAt});sv.textContent='Guardado'}catch(e){sv.textContent='No se pudo guardar ('+(e&&e.code||'error')+')'}}
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const card=b.closest('.card');if(!card)return;const id=card.id.slice(2);
+  if(b.dataset.v){save(id,{status:S[id]?.status===b.dataset.v?'':b.dataset.v});return}
+  const m=card.querySelector('.media');card.querySelectorAll('.thumbs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(b.dataset.vid)m.innerHTML=`<video src="${b.dataset.vid}" autoplay muted loop playsinline controls></video>`;else if(b.dataset.img)m.innerHTML=`<img src="${b.dataset.img}" alt="">`});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.tagName==='TEXTAREA')save(e.target.id.slice(2),{note:e.target.value.trim()})});
+try{Object.assign(S,JSON.parse(localStorage.getItem('aflab')||'{}'))}catch(e){}
+ALL.forEach(x=>paint(x.id));tally();applyFilter();
+const st=document.getElementById('status');
+const timer=setTimeout(()=>{if(!db)st.textContent='Sin conexión: las decisiones quedan solo en este navegador'},10000);
+(async()=>{const c=window.claude;const d=c&&c.use?await c.use('db'):null;if(!d){clearTimeout(timer);st.textContent='Sin conexión: las decisiones quedan solo en este navegador';return}
+  db=d;d.collection('reviews').onSnapshot(snap=>{clearTimeout(timer);snap.docs.forEach(doc=>{const v=doc.data();if(v)S[doc.id]={status:v.status||'',note:v.note||'',updatedAt:v.updatedAt}});ALL.forEach(x=>paint(x.id));tally();st.textContent='Sincronizado: Claude puede leer tus decisiones'},err=>{clearTimeout(timer);st.textContent='Error al leer ('+(err&&err.code||'')+')'})})();
+}
+</script>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es" data-accent="cobalt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W2 Dashboard Light</title>
+<link rel="stylesheet" href="_af.css">
+<style>
+  body{background:var(--l-bg);color:#111;font-size:13.5px}
+  .app{display:grid;grid-template-columns:232px 1fr 320px;height:100vh}
+  aside{background:var(--l-side);border-right:1px solid var(--l-line);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+  .ws{display:flex;align-items:center;gap:10px;padding:6px 8px 16px;font-weight:600}
+  .ws i{width:24px;height:24px;border-radius:7px;background:#111;color:#fff;display:grid;place-items:center;font-style:normal;font-size:12px}
+  .nav{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:#52525B;cursor:pointer}
+  .nav:hover{background:#EFEFED}.nav.on{background:#fff;color:#111;box-shadow:0 0 0 1px var(--l-line)}
+  .nav .ct{margin-left:auto;font-family:var(--mono);font-size:11px;color:#9CA3AF}
+  .grp{font-size:12px;font-weight:500;color:#9CA3AF;padding:18px 10px 6px}
+  main{overflow:auto}
+  .head{display:flex;align-items:center;gap:12px;padding:18px 28px;border-bottom:1px solid var(--l-line)}
+  .head h1{font-size:18px;margin:0;letter-spacing:-.02em;font-weight:600}
+  .seg{display:flex;border:1px solid var(--l-line);border-radius:8px;overflow:hidden;margin-left:auto}
+  .seg span{padding:6px 12px;font-size:12.5px;color:#52525B;border-right:1px solid var(--l-line);cursor:pointer}.seg span:last-child{border:0}
+  .seg span.on{background:#F5F5F5;color:#111;font-weight:500}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--l-line)}
+  .kpi{padding:22px 28px;border-right:1px solid var(--l-line)}.kpi:last-child{border:0}
+  .kpi .l{color:#52525B;font-size:12.5px}
+  .kpi .v{font-size:28px;letter-spacing:-.03em;font-weight:600;margin-top:6px}
+  .delta{font-family:var(--mono);font-size:11.5px;padding:2px 7px;border-radius:999px;margin-left:8px;vertical-align:middle}
+  .up{background:#DCFCE7;color:#166534}.dn{background:#FEE2E2;color:#991B1B}
+  .kpi svg{display:block;margin-top:10px;width:100%;height:34px}
+  .sec{padding:24px 28px;border-bottom:1px solid var(--l-line)}
+  .sec h2{font-size:14px;margin:0 0 4px;font-weight:600}
+  .sec .sub{color:#9CA3AF;font-size:12.5px}
+  #chart{height:280px;margin-top:8px}
+  .two{display:grid;grid-template-columns:1fr 1fr}
+  .two .sec:first-child{border-right:1px solid var(--l-line)}
+  /* bar list (Tremor) */
+  .bl{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+  .bl .r{position:relative;display:flex;justify-content:space-between;padding:7px 10px;font-size:13px}
+  .bl .r b{position:absolute;inset:0;border-radius:6px;background:var(--a15);z-index:-1}
+  .bl .r.top b{background:var(--accent-soft)}
+  .bl .r .n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  /* tracker */
+  .tracker{display:flex;gap:2px;margin-top:14px;height:34px}
+  .tracker i{flex:1;border-radius:3px;background:#10B981}
+  .tracker i.w{background:#F59E0B}.tracker i.e{background:#EF4444}
+  .catbar i{display:block}
+  .catbar{display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:14px;gap:2px}
+  /* table */
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+  th{font-weight:500;color:#9CA3AF;text-align:left;font-size:12px;padding:8px 0;border-bottom:1px solid var(--l-line)}
+  td{padding:10px 0;border-bottom:1px solid var(--l-line)}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12.5px}
+  .tag{font-size:11.5px;padding:2px 8px;border-radius:999px}
+  /* inspector */
+  .insp{border-left:1px solid var(--l-line);padding:22px;overflow:auto}
+  .bento{background:var(--l-bento);border-radius:20px;padding:20px;margin-top:14px}
+  .row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--l-line);font-size:13px}
+  .row span:first-child{color:#52525B}
+  .btn{display:block;text-align:center;background:#111;color:#fff;border-radius:999px;padding:10px;font-weight:500;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="ws"><i>AF</i>MisFinanzas</div>
+    <div class="nav on">◧ Resumen</div><div class="nav">▤ Posiciones <span class="ct">24</span></div><div class="nav">⇄ Flujo de caja</div><div class="nav">◎ Metas</div>
+    <div class="grp">Vistas</div><div class="nav"><span style="color:#2952E3">●</span> Acciones</div><div class="nav"><span style="color:#E09A00">●</span> FICs</div><div class="nav"><span style="color:#0F9D63">●</span> Renta fija</div>
+    <div style="margin-top:auto" class="nav"><span class="kbd">⌘K</span> Buscar</div>
+  </aside>
+
+  <main>
+    <div class="head"><h1>Resumen</h1>
+      <div class="seg"><span>1M</span><span>3M</span><span class="on">YTD</span><span>1A</span><span>Máx</span></div></div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="l">Valor total</div><div class="v num">$482.6M<span class="delta up">+18.4%</span></div><svg data-sp="1"></svg></div>
+      <div class="kpi"><div class="l">Aportes YTD</div><div class="v num">$36.0M<span class="delta up">+4.1%</span></div><svg data-sp="2"></svg></div>
+      <div class="kpi"><div class="l">Liquidez</div><div class="v num">$21.3M<span class="delta dn">−2.7%</span></div><svg data-sp="3"></svg></div>
+      <div class="kpi"><div class="l">Drawdown máx.</div><div class="v num">−6.2%<span class="delta up">OK</span></div><svg data-sp="4"></svg></div>
+    </div>
+
+    <div class="sec"><h2>Valor vs. aportes acumulados</h2><div class="sub">Área = valor de mercado · línea = capital aportado</div><div id="chart"></div></div>
+
+    <div class="two">
+      <div class="sec"><h2>Top posiciones</h2><div class="sub">Valor de mercado por activo</div>
+        <div class="bl">
+          <div class="r top"><b style="width:92%;background:#DBEAFE"></b><span>VOO · S&amp;P 500</span><span class="n">$118.2M</span></div>
+          <div class="r"><b style="width:64%;background:#DCFCE7"></b><span>FIC Renta Fija</span><span class="n">$82.0M</span></div>
+          <div class="r"><b style="width:48%;background:#FEF3C7"></b><span>PFBCOLOM</span><span class="n">$61.4M</span></div>
+          <div class="r"><b style="width:33%;background:#CFFAFE"></b><span>QQQ</span><span class="n">$42.9M</span></div>
+          <div class="r"><b style="width:19%;background:#FCE7F3"></b><span>CDT 360d</span><span class="n">$24.0M</span></div>
+        </div></div>
+      <div class="sec"><h2>Salud de datos (90 días)</h2><div class="sub">Cada barra es un día; rojo indica fallo de sincronización</div>
+        <div class="tracker" id="tracker"></div>
+        <h2 style="margin-top:26px">Asignación</h2><div class="sub">Por clase de activo</div>
+        <div class="catbar"><i style="width:46%;background:#2952E3"></i><i style="width:28%;background:#0F9D63"></i><i style="width:16%;background:#E09A00"></i><i style="width:10%;background:#C7C9CE"></i></div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#52525B" class="num"><span><b style="color:#2952E3">●</b> Acciones 46%</span><span><b style="color:#0F9D63">●</b> RF 28%</span><span><b style="color:#E09A00">●</b> FICs 16%</span><span><b style="color:#C7C9CE">●</b> Caja 10%</span></div>
+      </div>
+    </div>
+
+    <div class="sec" style="border:0"><h2>Movimientos recientes</h2>
+      <table><thead><tr><th>Fecha</th><th>Activo</th><th>Tipo</th><th class="n">Cantidad</th><th class="n">Monto</th></tr></thead><tbody>
+        <tr><td class="mono" style="font-size:12.5px">2026-12-05</td><td>VOO</td><td><span class="tag" style="background:#DBEAFE;color:#1E40AF">Compra</span></td><td class="n">4</td><td class="n">$8,412,300</td></tr>
+        <tr><td class="mono" style="font-size:12.5px">2026-12-01</td><td>FIC Renta Fija</td><td><span class="tag" style="background:#DCFCE7;color:#166534">Rendimiento</span></td><td class="n">—</td><td class="n">$612,940</td></tr>
+        <tr><td class="mono" style="font-size:12.5px">2026-11-28</td><td>PFBCOLOM</td><td><span class="tag" style="background:#FEF3C7;color:#92400E">Dividendo</span></td><td class="n">1,200</td><td class="n">$1,404,000</td></tr>
+      </tbody></table></div>
+  </main>
+
+  <div class="insp">
+    <div style="font-size:20px;font-weight:600;letter-spacing:-.02em;margin-top:8px">VOO · Vanguard S&amp;P 500</div>
+    <div class="bento"><div style="font-size:12px;color:#52525B">Peso en portafolio</div><div style="font-size:40px;font-weight:600;letter-spacing:-.04em" class="num">24.5%</div><div class="catbar" style="background:#E4E4E7"><i style="width:24.5%;background:#2952E3"></i></div></div>
+    <div style="margin-top:16px">
+      <div class="row"><span>Precio</span><span class="mono num">$612.40</span></div>
+      <div class="row"><span>Costo prom.</span><span class="mono num">$488.10</span></div>
+      <div class="row"><span>P&amp;G</span><span class="mono num" style="color:#166534">+25.5%</span></div>
+      <div class="row"><span>Tesis</span><span><span class="tag" style="background:#DCFCE7;color:#166534">Vigente</span></span></div>
+    </div>
+    <a class="btn">Registrar operación</a>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script>
+const css=getComputedStyle(document.documentElement),A=css.getPropertyValue('--accent').trim();
+// sparklines
+document.querySelectorAll('[data-sp]').forEach((s,k)=>{let v=50,p=[];for(let i=0;i<30;i++){v+=Math.sin(i*.6+k)*3+(k===2?-.4:.6);p.push(v)}const mn=Math.min(...p),mx=Math.max(...p);s.setAttribute('viewBox','0 0 200 34');s.setAttribute('preserveAspectRatio','none');s.innerHTML=`<polyline fill="none" stroke="${['#0F9D63','#2952E3','#E03E3E','#E09A00'][k]}" stroke-width="1.5" points="${p.map((y,i)=>(i/29*200).toFixed(1)+','+(32-(y-mn)/(mx-mn)*30).toFixed(1)).join(' ')}"/>`});
+// tracker
+const tr=document.getElementById('tracker');for(let i=0;i<90;i++){const x=document.createElement('i');if(i===23||i===61)x.className='e';else if(i%17===5)x.className='w';tr.appendChild(x)}
+// ECharts con tema AF
+const months=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const val=[402,410,398,421,433,428,447,452,449,463,471,482.6],ap=[400,403,406,409,412,415,418,421,424,427,433,436];
+const c=echarts.init(document.getElementById('chart'),null,{renderer:'svg'});
+c.setOption({grid:{left:44,right:80,top:16,bottom:26},textStyle:{fontFamily:'Geist'},
+ tooltip:{trigger:'axis',backgroundColor:'#fff',borderColor:'#EBEBEB',textStyle:{color:'#111',fontSize:12},valueFormatter:v=>'$'+v+'M'},
+ xAxis:{type:'category',data:months,boundaryGap:false,axisLine:{lineStyle:{color:'#EBEBEB'}},axisTick:{show:false},axisLabel:{color:'#9CA3AF'}},
+ yAxis:{type:'value',min:380,splitLine:{lineStyle:{color:'#F1F1F1'}},axisLabel:{color:'#9CA3AF',fontFamily:'JetBrains Mono',fontSize:11}},
+ series:[{name:'Valor',type:'line',data:val,smooth:.3,symbol:'none',lineStyle:{color:'#0F9D63',width:2},areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(15,157,99,.20)'},{offset:1,color:'rgba(15,157,99,0)'}])},
+   endLabel:{show:true,formatter:'$482.6M',color:'#0F9D63',fontWeight:600}},
+  {name:'Aportes',type:'line',data:ap,symbol:'none',lineStyle:{color:'#A1A1AA',width:1.5,type:[4,4]}}]});
+addEventListener('resize',()=>c.resize());
+</script>
+</body>
+</html>

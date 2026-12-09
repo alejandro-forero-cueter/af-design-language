@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es" data-accent="cobalt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M3 Micro Interactions</title>
+<link rel="stylesheet" href="_af.css">
+<style>
+  :root{--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1);--spring-soft:linear(0,.06,.22 8%,.6 18%,.86 28%,1.01 40%,1.04 48%,1.02 60%,1)}
+  body{background:var(--l-bg);color:#111}
+  .wrap{max-width:1200px;margin:0 auto;padding:48px 24px 80px}
+  h1{font-size:40px;letter-spacing:-.045em;font-weight:600;margin:10px 0 6px}
+  .lead{color:#52525B;max-width:700px;line-height:1.55}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);margin-top:34px;border-top:1px solid var(--l-line)}
+  .cell{padding:26px 24px 30px;border-bottom:1px solid var(--l-line);border-right:1px solid var(--l-line);min-height:300px;display:flex;flex-direction:column}
+  .cell:nth-child(3n){border-right:0}.cell:nth-child(3n+1){padding-left:0}
+  .cell h3{margin:0;font-size:14.5px;font-weight:600}.cell .src{font-family:var(--mono);font-size:11px;color:#9CA3AF;margin-top:3px}
+  .demo{flex:1;display:grid;place-items:center;margin-top:16px}
+  .btn{all:unset;cursor:pointer;background:#111;color:#fff;border-radius:999px;padding:12px 22px;font-weight:500;font-size:14.5px;transition:transform .5s var(--spring)}
+  .btn:active{transform:scale(.92);transition:transform .1s}
+  .btn.g{background:#F5F5F5;color:#111}
+  /* number flow */
+  .nf{transition:color .5s;display:flex;font-size:56px;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums;height:1.1em;overflow:hidden;line-height:1.1}
+  .nf .col{display:flex;flex-direction:column;transition:transform .9s var(--spring-soft)}
+  .nf .st{display:inline-block}
+  /* island */
+  .island{background:#111;color:#fff;border-radius:999px;height:40px;width:130px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13.5px;transition:width .6s var(--spring),height .6s var(--spring),border-radius .6s var(--spring);overflow:hidden;cursor:pointer;white-space:nowrap}
+  .island.big{width:300px;height:84px;border-radius:28px}
+  .island .dotg{width:8px;height:8px;border-radius:50%;background:#10B981;box-shadow:0 0 0 4px rgba(16,185,129,.2)}
+  /* flip list */
+  .list{width:100%;display:flex;flex-direction:column;gap:6px}
+  .li{display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--l-bento);font-size:14px}
+  .li .mono{font-variant-numeric:tabular-nums}
+  .li.top{background:var(--green-soft);color:#166534;font-weight:500}
+  .li .mono{color:var(--green)}
+  /* vt cards */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  .vc{background:var(--l-bento);border-radius:14px;padding:14px;cursor:pointer;font-size:13px}
+  .vc b{display:block;font-size:20px;letter-spacing:-.03em}
+  .detail{position:fixed;inset:0;display:none;place-items:center;background:rgba(255,255,255,.7);backdrop-filter:blur(6px);z-index:9}
+  .detail.on{display:grid}
+  .detail .panel{width:520px;background:#F5F5F5;border-radius:24px;padding:32px}
+  .detail .panel b{font-size:44px;letter-spacing:-.04em;display:block}
+  ::view-transition-group(*){animation-duration:.55s;animation-timing-function:var(--spring-soft)}
+  /* stagger */
+  .stg{width:100%}
+  .stg div{height:12px;border-radius:6px;background:var(--l-bento);margin-bottom:10px;transform-origin:left}
+  .stg div:nth-child(1){background:var(--blue);width:86%}.stg div:nth-child(2){background:var(--green);width:64%}.stg div:nth-child(3){background:var(--amber);width:72%}.stg div:nth-child(4){background:var(--red);width:48%}.stg div:nth-child(5){background:var(--teal);width:58%}
+  .hint{font-size:12px;color:#9CA3AF;margin-top:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Movimiento con física, no con timers.</h1>
+  <p class="lead">El botón se hunde, los números ruedan, las listas se reordenan sin saltos y las tarjetas se abren donde estaban.</p>
+  <div class="grid">
+    <div class="cell"><h3>Press con resorte</h3>
+      <div class="demo"><div style="display:flex;gap:10px"><button class="btn">Confirmar</button><button class="btn g">Cancelar</button></div></div><div class="hint">Mantén presionado y suelta</div></div>
+    <div class="cell"><h3>Número que rueda</h3>
+      <div class="demo"><div><div class="nf" id="nf"></div><div style="display:flex;gap:8px;margin-top:16px;justify-content:center"><button class="btn g" onclick="setN(-1)">−</button><button class="btn" onclick="setN(1)">+ aporte</button></div></div></div></div>
+    <div class="cell"><h3>Isla dinámica</h3>
+      <div class="demo"><div class="island" id="isl"><span class="dotg"></span><span id="islt">Sincronizado</span></div></div><div class="hint">Clic para expandir</div></div>
+    <div class="cell"><h3>Reordenar (FLIP)</h3>
+      <div class="demo"><div style="width:100%"><div class="list" id="list"></div><div style="text-align:center;margin-top:12px"><button class="btn g" onclick="shuffle()">Actualizar precios</button></div></div></div></div>
+    <div class="cell"><h3>Expandir con View Transitions</h3>
+      <div class="demo"><div class="cards"><div class="vc" data-k="a" style="background:var(--red-soft)"><span>Caja</span><b>10.0%</b></div><div class="vc" data-k="b" style="background:var(--amber-soft)"><span>Drawdown</span><b>−6.2%</b></div></div></div><div class="hint">Clic en una tarjeta</div></div>
+    <div class="cell"><h3>Entrada escalonada</h3>
+      <div class="demo"><div style="width:100%"><div class="stg" id="stg"><div></div><div></div><div></div><div></div><div></div></div><div style="text-align:center"><button class="btn g" onclick="stag()">Repetir</button></div></div></div></div>
+  </div>
+</div>
+<div class="detail" id="det"><div class="panel" id="panel"></div></div>
+<script>
+// number flow
+let N=48260;const nf=document.getElementById('nf');
+function renderN(){const s='$'+N.toLocaleString('en-US');if(nf.children.length!==s.length){nf.innerHTML=[...s].map(ch=>/\d/.test(ch)?`<span class="col">${[...'0123456789'].map(d=>`<span>${d}</span>`).join('')}</span>`:`<span class="st">${ch}</span>`).join('')}
+  [...s].forEach((ch,i)=>{const c=nf.children[i];if(/\d/.test(ch))c.style.transform=`translateY(${-ch*1.1}em)`})}
+function setN(d){N+=d*1375;renderN();nf.style.color=d>0?'#0F9D63':'#E03E3E';clearTimeout(window._nt);window._nt=setTimeout(()=>nf.style.color='',900)}renderN();
+// island
+const isl=document.getElementById('isl');isl.onclick=()=>{isl.classList.toggle('big');document.getElementById('islt').innerHTML=isl.classList.contains('big')?'<span style="text-align:left;line-height:1.35"><b>24 posiciones</b><br><span style="color:#A1A1AA;font-size:12px">Actualizado hace 2 min · Yahoo</span></span>':'Sincronizado'};
+// flip list
+let items=[['VOO',24.1],['QQQ',18.3],['PFBCOLOM',11.6],['FIC RF',9.8]];const list=document.getElementById('list');
+function drawList(){const first=new Map([...list.children].map(e=>[e.dataset.k,e.getBoundingClientRect().top]));list.innerHTML=items.map((it,i)=>`<div class="li ${i===0?'top':''}" data-k="${it[0]}"><span>${it[0]}</span><span class="mono">+${it[1].toFixed(1)}%</span></div>`).join('');
+  [...list.children].forEach(e=>{const f=first.get(e.dataset.k);if(f===undefined)return;const dy=f-e.getBoundingClientRect().top;if(dy)e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:650,easing:getComputedStyle(document.documentElement).getPropertyValue('--spring')})})}
+function shuffle(){items=items.map(([k,v])=>[k,Math.max(1,v+(Math.random()*14-7))]).sort((a,b)=>b[1]-a[1]);drawList()}drawList();
+// view transitions
+const det=document.getElementById('det'),panel=document.getElementById('panel');
+document.querySelectorAll('.vc').forEach(c=>c.onclick=()=>{const go=()=>{c.style.viewTransitionName='';panel.style.viewTransitionName='card';panel.innerHTML=c.innerHTML.replace('<span>','<span style="color:#52525B">')+'<p style="color:#52525B;line-height:1.55;margin:14px 0 0">La tarjeta se transforma en el panel conservando identidad visual (shared element). Clic para cerrar.</p>';det.classList.add('on')};
+  c.style.viewTransitionName='card';if(document.startViewTransition)document.startViewTransition(go);else go();
+  det.onclick=()=>{const back=()=>{det.classList.remove('on');panel.style.viewTransitionName='';c.style.viewTransitionName='card'};const t=document.startViewTransition?document.startViewTransition(back):(back(),null);t&&t.finished.then(()=>c.style.viewTransitionName='')}});
+// stagger
+function stag(){document.querySelectorAll('#stg div').forEach((d,i)=>d.animate([{transform:'scaleX(0)',opacity:0},{transform:'scaleX(1)',opacity:1}],{duration:700,delay:i*70,easing:getComputedStyle(document.documentElement).getPropertyValue('--spring-soft'),fill:'both'}))}stag();
+</script>
+</body>
+</html>

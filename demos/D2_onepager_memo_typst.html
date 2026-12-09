@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es" data-accent="cobalt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D2 One-Pager Memo</title>
+<link rel="stylesheet" href="_af.css">
+<style>
+  body{background:#E9E8E3;padding:36px 16px;font-family:'Plus Jakarta Sans',var(--sans)}
+  .bar{max-width:816px;margin:0 auto 14px;display:flex;gap:8px;align-items:center;font-size:13px;color:#52525B}
+  .bar button{all:unset;cursor:pointer;border:1px solid #C7C9CE;border-radius:999px;padding:6px 12px;background:#fff}
+  .bar button.on{background:#111;color:#fff;border-color:#111}
+  .page{width:816px;min-height:1056px;margin:0 auto;background:#fff;padding:64px 68px;box-shadow:0 2px 24px rgba(0,0,0,.08);color:#111;font-size:13px;line-height:1.55;display:flex;flex-direction:column}
+  .hdr{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #111;padding-bottom:10px}
+  .hdr .mono{font-size:10px;letter-spacing:.12em;color:#8A8A93}
+  h1{font-size:30px;letter-spacing:-.04em;line-height:1.08;margin:26px 0 10px;font-weight:600;max-width:600px}
+  .dek{font-size:15px;color:#52525B;max-width:620px;margin:0}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);margin:26px 0;border-top:1px solid #E3E2DC;border-bottom:1px solid #E3E2DC}
+  .facts>div{padding:12px 0}.facts>div+div{padding-left:16px;border-left:1px solid #E3E2DC}
+  .facts .v{font-size:22px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .facts .l{font-size:12px;color:#8A8A93}
+  .sec{display:grid;grid-template-columns:120px 1fr;gap:20px;padding:14px 0;border-bottom:1px solid #EFEEE9}
+  .sec .h{font-size:13px;font-weight:600;color:#111}
+  .sec p{margin:0 0 6px}
+  .sec ul{margin:0;padding-left:16px}.sec li{margin-bottom:4px}
+  .dec{margin-top:22px;border-left:3px solid var(--green);background:#F0FAF5;border-radius:8px;padding:14px 18px}
+  .dec .t{background:var(--accent);color:#fff;font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:6px 12px;border-radius:99px}
+  .foot{margin-top:auto;padding-top:20px;display:flex;justify-content:space-between;font-size:10px;color:#8A8A93}
+</style>
+</head>
+<body>
+<div class="bar"><span>Anotaciones</span><button id="on" class="on">Con</button><button id="off">Sin</button></div>
+<div class="page">
+  <div class="hdr"><b style="letter-spacing:-.02em">Memo de inversión</b><span style="font-size:12.5px;color:#8A8A93">8 de diciembre de 2026</span></div>
+  <h1>Aumentar caja a 12% antes de rebalancear renta variable.</h1>
+  <p class="dek">Propuesta para reconstruir liquidez antes del primer semestre sin vender renta variable.</p>
+  <div class="facts">
+    <div><div class="v">$482.6M</div><div class="l">Valor</div></div>
+    <div><div class="v" style="color:var(--red)">10.0%</div><div class="l">Caja hoy</div></div>
+    <div><div class="v" style="color:var(--green)">12.0%</div><div class="l">Caja meta</div></div>
+    <div><div class="v" style="color:var(--amber)">$9.7M</div><div class="l">Brecha</div></div>
+  </div>
+  <div class="sec"><div class="h">Tesis</div><div><p>Los compromisos del primer semestre exigen <span id="a1">liquidez inmediata de al menos $58M</span>. Vender acciones en este punto cristaliza ganancias con impacto tributario innecesario.</p></div></div>
+  <div class="sec"><div class="h">Opciones</div><div><ul><li><b>A.</b> Redirigir aportes de ene–mar a caja (sin vender).</li><li><b>B.</b> Liquidar FIC con <span id="a2">comisión de 1.4%</span>.</li><li><b>C.</b> Vender 2% de VOO.</li></ul></div></div>
+  <div class="sec"><div class="h">Riesgos</div><div><p>Si el mercado sube 10% en el trimestre, la opción A deja de capturar ~$1.0M. Aceptable frente al costo de iliquidez.</p></div></div>
+  <div class="sec"><div class="h">Métrica</div><div><p>Revisión el 31.03.2027: caja ≥ 12% y drawdown &lt; 8%.</p></div></div>
+  <div class="dec"><div><b style="color:var(--green)">Decisión:</b> <b>Opción A + B parcial.</b> Redirigir aportes y liquidar 50% del FIC más costoso. <span id="a3">No vender renta variable.</span></div></div>
+  <div class="foot"><span>Fuente: extractos al 30.11.2026, cálculos propios.</span></div>
+</div>
+<script src="https://unpkg.com/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>
+<script>
+const A=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+const {annotate,annotationGroup}=RoughNotation;
+const g=annotationGroup([annotate(document.getElementById('a1'),{type:'highlight',color:'rgba(224,154,0,.22)',multiline:true}),annotate(document.getElementById('a2'),{type:'circle',color:'#E03E3E',padding:4}),annotate(document.getElementById('a3'),{type:'underline',color:'#0F9D63',strokeWidth:2})]);
+document.fonts.ready.then(()=>setTimeout(()=>g.show(),300));
+document.getElementById('on').onclick=()=>{g.show();on.classList.add('on');off.classList.remove('on')};
+document.getElementById('off').onclick=()=>{g.hide();off.classList.add('on');on.classList.remove('on')};
+</script>
+</body>
+</html>

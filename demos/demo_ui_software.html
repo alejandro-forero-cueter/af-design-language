@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-accent="cobalt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo UI — Software Workspace (T3 Code / Folk / Apple Dock)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --accent: #1A3CE8;
+      --accent-soft: rgba(26, 60, 232, 0.14);
+      --accent-fg: #FFFFFF;
+    }
+
+    [data-accent="cobalt"]   { --accent: #1A3CE8; --accent-soft: rgba(26, 60, 232, 0.14); }
+    [data-accent="emerald"]  { --accent: #059669; --accent-soft: rgba(5, 150, 105, 0.14); }
+    [data-accent="vermilion"]{ --accent: #D94E2A; --accent-soft: rgba(217, 78, 42, 0.14); }
+    [data-accent="mono"]     { --accent: #FFFFFF; --accent-soft: rgba(255, 255, 255, 0.10); }
+    [data-theme="light"][data-accent="mono"] { --accent: #111111; --accent-soft: rgba(17, 17, 17, 0.08); }
+
+    /* DARK MODE — T3 Code / Vercel pure black */
+    [data-theme="dark"] {
+      --bg: #000000;
+      --bg-sidebar: #09090B;
+      --bg-elevated: #111113;
+      --bg-hover: rgba(255, 255, 255, 0.045);
+      --bg-active: rgba(255, 255, 255, 0.08);
+      --text: #F4F4F5;
+      --text-secondary: #A1A1AA;
+      --text-muted: #63636B;
+      --line: rgba(255, 255, 255, 0.085);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --cta-bg: #FFFFFF;
+      --cta-fg: #000000;
+      --pill-green-bg: rgba(16, 185, 129, 0.14); --pill-green-fg: #34D399;
+      --pill-amber-bg: rgba(245, 158, 11, 0.14); --pill-amber-fg: #FBBF24;
+      --pill-blue-bg: rgba(59, 130, 246, 0.15);  --pill-blue-fg: #60A5FA;
+      --pill-purple-bg: rgba(168, 85, 247, 0.15);--pill-purple-fg: #C084FC;
+      --dock-bg: rgba(22, 22, 24, 0.86);
+      --dock-active: #09090B;
+      --dock-border: rgba(255, 255, 255, 0.14);
+      --dock-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    /* LIGHT MODE — Folk CRM / Mobbin crisp white */
+    [data-theme="light"] {
+      --bg: #FFFFFF;
+      --bg-sidebar: #F9F9F8;
+      --bg-elevated: #F5F5F4;
+      --bg-hover: rgba(0, 0, 0, 0.032);
+      --bg-active: rgba(0, 0, 0, 0.055);
+      --text: #111111;
+      --text-secondary: #52525B;
+      --text-muted: #9CA3AF;
+      --line: #EBEBEB;
+      --line-strong: #D4D4D8;
+      --cta-bg: #111111;
+      --cta-fg: #FFFFFF;
+      --pill-green-bg: #DCFCE7; --pill-green-fg: #166534;
+      --pill-amber-bg: #FEF3C7; --pill-amber-fg: #92400E;
+      --pill-blue-bg: #DBEAFE;  --pill-blue-fg: #1E40AF;
+      --pill-purple-bg: #F3E8FF;--pill-purple-fg: #6B21A8;
+      --dock-bg: rgba(255, 255, 255, 0.88);
+      --dock-active: #111111;
+      --dock-border: rgba(0, 0, 0, 0.10);
+      --dock-shadow: 0 18px 40px rgba(0, 0, 0, 0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      font-size: 13.5px;
+      line-height: 1.45;
+      transition: background 180ms ease, color 180ms ease;
+    }
+
+    .tnum { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+
+    /* 3-PANE HAIRLINE ARCHITECTURE (Zero Card Soup) */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 248px 1fr 330px;
+      height: 100vh;
+    }
+
+    /* LEFT SIDEBAR (T3 Code + Folk restraint) */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 12px;
+      user-select: none;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 18px; height: 18px;
+      background: var(--text);
+      color: var(--bg);
+      border-radius: 4px;
+      display: grid; place-items: center;
+      font-size: 10px; font-weight: 700;
+    }
+
+    .search-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 7px 10px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: border-color 140ms, background 140ms;
+    }
+    .search-trigger:hover { border-color: var(--line-strong); background: var(--bg-hover); color: var(--text-secondary); }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      color: var(--text-muted);
+    }
+
+    .nav-group { margin-bottom: 18px; }
+    .nav-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 0 8px 6px;
+      letter-spacing: 0.01em;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6.5px 8px;
+      border-radius: 7px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 120ms, color 120ms;
+      font-size: 13px;
+    }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text); }
+    .nav-item.active { background: var(--bg-active); color: var(--text); font-weight: 500; }
+    .nav-item-left { display: flex; align-items: center; gap: 8px; }
+    .nav-time { font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+    .dot { width: 6px; height: 6px; border-radius: 999px; display: inline-block; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* MAIN WORKSPACE */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow-y: auto;
+      padding-bottom: 104px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 28px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .breadcrumbs strong { color: var(--text); font-weight: 500; }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Pill buttons (Vercel / Folk) */
+    .pill-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .pill-btn:hover { background: var(--bg-hover); }
+    .pill-btn.primary {
+      background: var(--cta-bg);
+      color: var(--cta-fg);
+      border-color: var(--cta-bg);
+    }
+    .pill-btn.primary:hover { opacity: 0.88; }
+
+    .accent-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+    }
+    .swatch {
+      width: 12px; height: 12px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: transform 120ms;
+    }
+    .swatch:hover { transform: scale(1.18); }
+    .swatch.active { border-color: var(--text); transform: scale(1.15); }
+
+    /* Hero Header inside Main */
+    .workspace-head {
+      padding: 28px 28px 20px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero-title {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+    }
+    .hero-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Hairline KPI Strip — NO BOXES */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin: 0 28px;
+    }
+
+    .kpi-cell {
+      padding: 18px 20px 18px 0;
+      border-right: 1px solid var(--line);
+    }
+    .kpi-cell:not(:first-child) { padding-left: 20px; }
+    .kpi-cell:last-child { border-right: none; padding-right: 0; }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .kpi-delta {
+      margin-top: 6px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    /* Tabs + Filter Bar (Folk style) */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 28px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 20px;
+    }
+    .tab {
+      padding: 0 0 11px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: color 120ms;
+    }
+    .tab:hover { color: var(--text-secondary); }
+    .tab.active {
+      color: var(--text);
+      font-weight: 500;
+      border-bottom-color: var(--text);
+    }
+    .tab span { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); margin-left: 4px; }
+
+    /* Ledger Stream (Folk + X Hairline speed) */
+    .ledger {
+      padding: 6px 28px 24px;
+    }
+
+    .ledger-group-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 18px 0 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 120px 110px 100px;
+      align-items: center;
+      padding: 12px 10px;
+      margin: 0 -10px;
+      border-bottom: 1px solid var(--line);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 110ms;
+    }
+    .row:hover { background: var(--bg-hover); }
+    .row.selected { background: var(--bg-active); }
+
+    .row-title { font-weight: 500; font-size: 13.5px; color: var(--text); }
+    .row-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      width: fit-content;
+    }
+    .tag.green  { background: var(--pill-green-bg);  color: var(--pill-green-fg); }
+    .tag.amber  { background: var(--pill-amber-bg);  color: var(--pill-amber-fg); }
+    .tag.blue   { background: var(--pill-blue-bg);   color: var(--pill-blue-fg); }
+    .tag.purple { background: var(--pill-purple-bg); color: var(--pill-purple-fg); }
+
+    .row-date { font-size: 12px; color: var(--text-muted); text-align: right; }
+    .row-amt { font-family: var(--font-mono); font-size: 13px; font-weight: 500; text-align: right; }
+
+    /* RIGHT INSPECTOR PANE (Folk / T3 Code detail pane) */
+    .inspector {
+      border-left: 1px solid var(--line);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+      background: var(--bg);
+    }
+
+    .insp-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .insp-title { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+    .insp-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .prop-list { display: flex; flex-direction: column; gap: 14px; }
+    .prop-label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .prop-val { font-size: 13.5px; color: var(--text); font-weight: 500; }
+
+    .insp-chart-box {
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+    }
+
+    /* FLOATING LIQUID-GLASS PILL DOCK (Exact Img 11 vibe) */
+    .dock-wrap {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+    }
+
+    .dock {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+      border-radius: 999px;
+      background: var(--dock-bg);
+      border: 1px solid var(--dock-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--dock-shadow);
+    }
+
+    .dock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 72px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .dock-item:hover { color: var(--text); }
+    .dock-item.active {
+      background: var(--dock-active);
+      color: #FFFFFF;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+
+    /* COMMAND PALETTE (⌘K) */
+    .cmd-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 14vh;
+      z-index: 60;
+    }
+    .cmd-backdrop.open { display: flex; }
+
+    .cmd-box {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.55);
+      overflow: hidden;
+    }
+    .cmd-input {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .cmd-list { padding: 8px; }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .cmd-item:hover { background: var(--bg-active); color: var(--text); }
+
+    @media (max-width: 1024px) {
+      .app-shell { grid-template-columns: 220px 1fr; }
+      .inspector { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-row">
+          <div class="brand">
+            <span class="brand-mark">A</span>
+            <span>Workspace</span>
+          </div>
+          <span class="kbd">v1</span>
+        </div>
+
+        <button class="search-trigger" id="open-cmd">
+          <span>Buscar o ejecutar…</span>
+          <span class="kbd">⌘K</span>
+        </button>
+
+        <div class="nav-group">
+          <div class="nav-label">Vistas</div>
+          <div class="nav-item active"><span class="nav-item-left"><span class="dot" style="background:var(--accent)"></span>Resumen</span><span class="nav-time">hoy</span></div>
+          <div class="nav-item"><span class="nav-item-left"><span class="dot" style="background:var(--text-muted)"></span>Movimientos</span><span class="nav-time">42</span></div>
+          <div class="nav-item"><span class="nav-item-left"><span class="dot" style="background:var(--text-muted)"></span>Portafolio</span><span class="nav-time">12</span></div>
+          <div class="nav-item"><span class="nav-item-left"><span class="dot" style="background:var(--text-muted)"></span>Activos Reales</span><span class="nav-time">3</span></div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Cuentas</div>
+          <div class="nav-item"><span class="nav-item-left">Interactive Brokers</span><span class="nav-time">USD</span></div>
+          <div class="nav-item"><span class="nav-item-left">Banco principal</span><span class="nav-time">COP</span></div>
+          <div class="nav-item"><span class="nav-item-left">FIC Liquidez</span><span class="nav-time">COP</span></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="nav-item"><span>Conciliados</span><span class="nav-time">28 ›</span></div>
+        <div class="nav-item"><span>Pendientes</span><span class="nav-time">2 ›</span></div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumbs">
+          <span>Personal OS</span>
+          <span>/</span>
+          <strong>Capital &amp; Flujo · Q4 2026</strong>
+        </div>
+
+        <div class="topbar-controls">
+          <!-- Accent Switcher -->
+          <div class="accent-dots" title="Cambiar color acento">
+            <button class="swatch active" data-set-accent="cobalt" style="background:#1A3CE8" title="Azul Cobalto"></button>
+            <button class="swatch" data-set-accent="emerald" style="background:#059669" title="Esmeralda"></button>
+            <button class="swatch" data-set-accent="vermilion" style="background:#D94E2A" title="Terracota"></button>
+            <button class="swatch" data-set-accent="mono" style="background:#71717A" title="Monocromo"></button>
+          </div>
+          <button class="pill-btn" id="theme-toggle">Modo Light (Folk)</button>
+          <button class="pill-btn primary">+ Nuevo registro</button>
+        </div>
+      </header>
+
+      <section class="workspace-head">
+        <div>
+          <h1 class="hero-title">Capital Consolidado</h1>
+          <p class="hero-sub">Arquitectura sin tarjetas: jerarquía por líneas de 1px, números tabulares e inspector lateral.</p>
+        </div>
+        <div class="mono tnum" style="font-size:12px; color:var(--text-muted);">SYNC · HACE 4 MIN</div>
+      </section>
+
+      <!-- HAIRLINE KPI STRIP -->
+      <section class="kpi-strip tnum">
+        <div class="kpi-cell">
+          <div class="kpi-label">Patrimonio neto</div>
+          <div class="kpi-value">$148,920</div>
+          <div class="kpi-delta" style="color:var(--pill-green-fg);">+14.2% YTD</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Flujo libre mensual</div>
+          <div class="kpi-value">$4,680</div>
+          <div class="kpi-delta">Tasa ahorro 56%</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Liquidez disponible</div>
+          <div class="kpi-value">$26,400</div>
+          <div class="kpi-delta">17.7% del total</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Yield ponderado</div>
+          <div class="kpi-value" style="color:var(--accent);">9.14%</div>
+          <div class="kpi-delta">+180 bps vs meta</div>
+        </div>
+      </section>
+
+      <!-- TABS -->
+      <div class="tabs-bar">
+        <div class="tabs">
+          <div class="tab active">Actividad <span>14</span></div>
+          <div class="tab">Posiciones <span>8</span></div>
+          <div class="tab">Reglas <span>5</span></div>
+        </div>
+        <span style="font-size:12px; color:var(--text-muted); padding-bottom:10px;">Haz clic en cualquier fila para inspeccionar ›</span>
+      </div>
+
+      <!-- LEDGER ROWS -->
+      <section class="ledger tnum">
+        <div class="ledger-group-title">Esta semana</div>
+
+        <div class="row selected" data-title="Dividendo Trimestral VOO" data-account="Interactive Brokers · USD" data-status="Conciliado" data-tag="green" data-amount="+$380.40" data-date="Hace 2h" data-note="Reinversión automática programada (DRIP) en cuenta principal USD.">
+          <div>
+            <div class="row-title">Dividendo Trimestral VOO</div>
+            <div class="row-sub">Interactive Brokers · Renta Variable US</div>
+          </div>
+          <div><span class="tag green">Conciliado</span></div>
+          <div class="row-date">Hace 2h</div>
+          <div class="row-amt" style="color:var(--pill-green-fg);">+$380.40</div>
+        </div>
+
+        <div class="row" data-title="Aporte Rebalanceo Q4" data-account="Interactive Brokers · USD" data-status="Inversión" data-tag="blue" data-amount="+$2,500.00" data-date="Ayer" data-note="Transferencia mensual recurrente asignada 70% VOO / 30% QQQM.">
+          <div>
+            <div class="row-title">Aporte Rebalanceo Q4</div>
+            <div class="row-sub">Transferencia Wire · Estrategia Core</div>
+          </div>
+          <div><span class="tag blue">Inversión</span></div>
+          <div class="row-date">Ayer</div>
+          <div class="row-amt">+$2,500.00</div>
+        </div>
+
+        <div class="row" data-title="Infraestructura Cloud &amp; AI" data-account="Tarjeta USD · Operación" data-status="Pendiente" data-tag="amber" data-amount="-$142.00" data-date="Hace 3d" data-note="Suscripciones Vercel Pro + APIs. Pendiente de cruce con extracto.">
+          <div>
+            <div class="row-title">Infraestructura Cloud &amp; AI</div>
+            <div class="row-sub">Vercel · OpenAI · Supabase</div>
+          </div>
+          <div><span class="tag amber">Pendiente</span></div>
+          <div class="row-date">Hace 3d</div>
+          <div class="row-amt">-$142.00</div>
+        </div>
+
+        <div class="ledger-group-title">Mes anterior</div>
+
+        <div class="row" data-title="Renta Oficina 114" data-account="Banco principal · COP" data-status="Ingreso Fijo" data-tag="purple" data-amount="+$1,850.00" data-date="Nov 28" data-note="Canon mensual neto después de administración. Cap Rate efectivo 8.4%.">
+          <div>
+            <div class="row-title">Renta Oficina 114</div>
+            <div class="row-sub">Inmueble comercial · Canon mensual</div>
+          </div>
+          <div><span class="tag purple">Ingreso Fijo</span></div>
+          <div class="row-date">Nov 28</div>
+          <div class="row-amt" style="color:var(--pill-green-fg);">+$1,850.00</div>
+        </div>
+
+        <div class="row" data-title="Rendimiento FIC Liquidez" data-account="FIC Liquidez · COP" data-status="Conciliado" data-tag="green" data-amount="+$214.80" data-date="Nov 25" data-note="Tasa efectiva anual 10.2% E.A. en fondo vista de bajo riesgo.">
+          <div>
+            <div class="row-title">Rendimiento FIC Liquidez</div>
+            <div class="row-sub">Intereses compuestos · Fondo vista</div>
+          </div>
+          <div><span class="tag green">Conciliado</span></div>
+          <div class="row-date">Nov 25</div>
+          <div class="row-amt" style="color:var(--pill-green-fg);">+$214.80</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RIGHT INSPECTOR -->
+    <aside class="inspector">
+      <div class="insp-head">
+        <div>
+          <div class="insp-title" id="insp-title">Dividendo Trimestral VOO</div>
+          <div class="insp-sub" id="insp-account">Interactive Brokers · USD</div>
+        </div>
+        <span class="tag green" id="insp-tag">Conciliado</span>
+      </div>
+
+      <div class="prop-list tnum">
+        <div>
+          <div class="prop-label">Monto</div>
+          <div class="prop-val mono" id="insp-amount" style="font-size:22px;">+$380.40</div>
+        </div>
+        <div>
+          <div class="prop-label">Fecha</div>
+          <div class="prop-val" id="insp-date">Hace 2h</div>
+        </div>
+        <div>
+          <div class="prop-label">Nota / Regla</div>
+          <div class="prop-val" id="insp-note" style="font-weight:400; color:var(--text-secondary);">Reinversión automática programada (DRIP) en cuenta principal USD.</div>
+        </div>
+      </div>
+
+      <div class="insp-chart-box">
+        <div class="prop-label" style="margin-bottom:10px;">Tendencia 6 meses (Gris + 1 Acento)</div>
+        <svg viewBox="0 0 280 96" style="width:100%; height:96px;">
+          <line x1="0" y1="84" x2="280" y2="84" stroke="var(--line)" stroke-width="1"/>
+          <rect x="10"  y="54" width="28" height="30" rx="3" fill="var(--line-strong)"/>
+          <rect x="54"  y="48" width="28" height="36" rx="3" fill="var(--line-strong)"/>
+          <rect x="98"  y="58" width="28" height="26" rx="3" fill="var(--line-strong)"/>
+          <rect x="142" y="38" width="28" height="46" rx="3" fill="var(--line-strong)"/>
+          <rect x="186" y="30" width="28" height="54" rx="3" fill="var(--line-strong)"/>
+          <rect x="230" y="16" width="28" height="68" rx="3" fill="var(--accent)"/>
+          <text x="244" y="11" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="var(--text)">+18%</text>
+        </svg>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- FLOATING LIQUID-GLASS PILL DOCK -->
+  <div class="dock-wrap">
+    <nav class="dock" aria-label="Navegación principal">
+      <button class="dock-item" data-dock>
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        Home
+      </button>
+      <button class="dock-item active" data-dock>
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        Capital
+      </button>
+      <button class="dock-item" data-dock>
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M7 16V4m0 0-3 3m3-3 3 3M17 8v12m0 0 3-3m-3 3-3-3"/></svg>
+        Flujo
+      </button>
+      <button class="dock-item" data-dock>
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+        Invest
+      </button>
+      <button class="dock-item" data-dock>
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12"/></svg>
+        Activos
+      </button>
+    </nav>
+  </div>
+
+  <!-- COMMAND PALETTE MODAL -->
+  <div class="cmd-backdrop" id="cmd-backdrop">
+    <div class="cmd-box">
+      <input class="cmd-input" id="cmd-input" placeholder="Escribe un comando o busca una cuenta…" />
+      <div class="cmd-list">
+        <div class="cmd-item" id="cmd-toggle-theme"><span>Cambiar entre Modo Dark (T3) y Modo Light (Folk)</span><span class="kbd">T</span></div>
+        <div class="cmd-item" onclick="closeCmd()"><span>Ir a Portafolio consolidado</span><span class="kbd">G P</span></div>
+        <div class="cmd-item" onclick="closeCmd()"><span>Exportar resumen a Deck 16:9</span><span class="kbd">E D</span></div>
+        <div class="cmd-item" onclick="closeCmd()"><span>Registrar nuevo movimiento</span><span class="kbd">N</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const html = document.documentElement;
+    const themeBtn = document.getElementById('theme-toggle');
+
+    function toggleTheme() {
+      const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+      html.dataset.theme = next;
+      themeBtn.textContent = next === 'dark' ? 'Modo Light (Folk)' : 'Modo Dark (T3 Code)';
+    }
+    themeBtn.addEventListener('click', toggleTheme);
+    document.getElementById('cmd-toggle-theme').addEventListener('click', () => { toggleTheme(); closeCmd(); });
+
+    // Accent switcher
+    document.querySelectorAll('[data-set-accent]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-set-accent]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        html.dataset.accent = btn.dataset.setAccent;
+      });
+    });
+
+    // Row click -> update inspector
+    document.querySelectorAll('.row').forEach(row => {
+      row.addEventListener('click', () => {
+        document.querySelectorAll('.row').forEach(r => r.classList.remove('selected'));
+        row.classList.add('selected');
+        document.getElementById('insp-title').textContent = row.dataset.title;
+        document.getElementById('insp-account').textContent = row.dataset.account;
+        document.getElementById('insp-amount').textContent = row.dataset.amount;
+        document.getElementById('insp-date').textContent = row.dataset.date;
+        document.getElementById('insp-note').textContent = row.dataset.note;
+        const tag = document.getElementById('insp-tag');
+        tag.className = 'tag ' + row.dataset.tag;
+        tag.textContent = row.dataset.status;
+      });
+    });
+
+    // Dock active toggle
+    document.querySelectorAll('[data-dock]').forEach(d => {
+      d.addEventListener('click', () => {
+        document.querySelectorAll('[data-dock]').forEach(x => x.classList.remove('active'));
+        d.classList.add('active');
+      });
+    });
+
+    // Command palette
+    const cmdBackdrop = document.getElementById('cmd-backdrop');
+    const cmdInput = document.getElementById('cmd-input');
+    function openCmd() { cmdBackdrop.classList.add('open'); cmdInput.focus(); }
+    function closeCmd() { cmdBackdrop.classList.remove('open'); }
+    document.getElementById('open-cmd').addEventListener('click', openCmd);
+    cmdBackdrop.addEventListener('click', e => { if (e.target === cmdBackdrop) closeCmd(); });
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+      if (e.key === 'Escape') closeCmd();
+    });
+  </script>
+</body>
+</html>

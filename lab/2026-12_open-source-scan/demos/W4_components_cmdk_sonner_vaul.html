@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es" data-accent="cobalt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W4 Component Sheet</title>
+<link rel="stylesheet" href="_af.css">
+<style>
+  body{background:var(--d-bg);color:var(--d-text);min-height:100vh}
+  .wrap{max-width:1200px;margin:0 auto;padding:48px 24px 140px}
+  h1{font-size:40px;letter-spacing:-.045em;margin:10px 0 6px;font-weight:600}
+  .lead{color:var(--d-text3);max-width:680px;line-height:1.55}
+  .grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--d-line);margin-top:36px}
+  .cell{padding:30px 28px 34px 0;border-bottom:1px solid var(--d-line)}
+  .cell:nth-child(odd){border-right:1px solid var(--d-line)}.cell:nth-child(even){padding-left:28px;padding-right:0}
+  .cell h3{margin:0;font-size:15px;font-weight:600}.cell .src{font-family:var(--mono);font-size:11px;color:var(--d-text3);letter-spacing:.06em;margin-top:4px}
+  .demo{margin-top:20px}
+  .btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500;border:1px solid var(--d-line2);color:var(--d-text2)}
+  .btn.w{background:#fff;color:#000;border-color:#fff}
+  .btn:hover{background:rgba(255,255,255,.06)}.btn.w:hover{background:#e6e6e6}
+  /* cmdk */
+  .cmdk{background:var(--d-side);border:1px solid var(--d-line);border-radius:14px;overflow:hidden}
+  .cmdk input{all:unset;box-sizing:border-box;width:100%;padding:14px 16px;border-bottom:1px solid var(--d-line);font-size:14.5px}
+  .cmdk .gp{font-size:12px;font-weight:500;color:var(--d-text3);padding:10px 16px 4px}
+  .cmdk .it{display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:14px;color:var(--d-text2);cursor:pointer;position:relative}
+  .cmdk .it.sel{background:rgba(255,255,255,.06);color:#fff}
+  .cmdk .it.sel::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--accent);border-radius:2px}
+  .cmdk .it .kbd{margin-left:auto}
+  /* tabs */
+  .tabs{position:relative;display:inline-flex;background:var(--d-side);border:1px solid var(--d-line);border-radius:999px;padding:4px}
+  .tabs span{position:relative;z-index:1;padding:7px 16px;font-size:13.5px;color:var(--d-text3);cursor:pointer;transition:color .2s}
+  .tabs span.on{color:#000}
+  .tabs .ind{position:absolute;top:4px;bottom:4px;background:#fff;border-radius:999px;transition:left .35s cubic-bezier(.3,1.3,.5,1),width .35s cubic-bezier(.3,1.3,.5,1)}
+  /* switch */
+  .sw{width:40px;height:22px;border-radius:999px;background:#27272A;position:relative;cursor:pointer;transition:background .2s;display:inline-block;vertical-align:middle}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+  .sw.on{background:#10B981}.sw.on::after{transform:translateX(18px)}
+  .rowi{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--d-line);font-size:14px;color:var(--d-text2)}
+  /* sonner */
+  .toaster{position:fixed;right:24px;bottom:24px;width:356px;height:72px;z-index:20}
+  .toast{position:absolute;right:0;bottom:0;width:100%;background:#111113;border:1px solid var(--d-line2);border-radius:12px;padding:14px 16px;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .4s cubic-bezier(.2,.9,.3,1),opacity .4s;display:flex;gap:10px}
+  .toast b{display:block;font-weight:500;color:#fff}.toast small{color:var(--d-text3);font-size:12.5px}
+  .toast .ic{width:18px;height:18px;border-radius:50%;flex:none;margin-top:1px;display:grid;place-items:center;font-size:11px}
+  /* vaul */
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .35s;z-index:30}
+  .drawer{position:fixed;left:50%;bottom:0;width:min(560px,100vw);transform:translate(-50%,105%);background:#111113;border:1px solid var(--d-line2);border-bottom:0;border-radius:18px 18px 0 0;padding:12px 28px 32px;transition:transform .5s cubic-bezier(.32,.72,0,1);z-index:31}
+  .drawer .handle{width:40px;height:5px;border-radius:999px;background:#3f3f46;margin:0 auto 22px}
+  body.dr .scrim{opacity:1;pointer-events:auto}body.dr .drawer{transform:translate(-50%,0)}
+  body.dr .wrap{transform:scale(.97);border-radius:16px;transition:transform .5s cubic-bezier(.32,.72,0,1)}
+  .wrap{transition:transform .5s cubic-bezier(.32,.72,0,1)}
+  /* combobox */
+  .combo{position:relative;width:100%}
+  .combo .f{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--d-line2);border-radius:10px;padding:10px 12px;font-size:14px;cursor:pointer}
+  .combo .menu{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#111113;border:1px solid var(--d-line2);border-radius:10px;padding:4px;opacity:0;transform:translateY(-4px) scale(.98);pointer-events:none;transition:all .18s;z-index:3}
+  .combo.on .menu{opacity:1;transform:none;pointer-events:auto}
+  .combo .menu div{padding:8px 10px;border-radius:7px;font-size:14px;color:var(--d-text2);cursor:pointer;display:flex;justify-content:space-between}
+  .combo .menu div:hover{background:rgba(255,255,255,.06);color:#fff}
+  .shortcuts{display:grid;grid-template-columns:1fr auto;gap:10px 20px;font-size:14px;color:var(--d-text2)}
+  .shortcuts span:nth-child(even){display:flex;gap:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Piezas sobrias que sí vale la pena copiar.</h1>
+  <p class="lead">Buscador de comandos, notificaciones, panel inferior, pestañas, ajustes y selector. Todo funciona: prueba los botones.</p>
+  <div class="grid">
+    <div class="cell"><h3>Command palette</h3>
+      <div class="demo cmdk"><input id="ci" placeholder="Escribe un comando…">
+        <div id="clist"></div></div></div>
+    <div class="cell"><h3>Toasts apilados</h3>
+      <div class="demo" style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn w" onclick="toast('Operación registrada','VOO · 4 unidades · $8.4M','ok')">Toast éxito</button>
+        <button class="btn" onclick="toast('Precio desactualizado','Yahoo Finance no respondió','warn')">Toast alerta</button>
+        <button class="btn" onclick="toast('Sincronizando','3 de 24 posiciones…','info')">Toast info</button></div></div>
+    <div class="cell"><h3>Drawer</h3>
+      <div class="demo"><button class="btn w" onclick="document.body.classList.add('dr')">Abrir drawer ↑</button></div></div>
+    <div class="cell"><h3>Tabs con indicador spring</h3>
+      <div class="demo"><div class="tabs" id="tabs"><i class="ind"></i><span class="on">Resumen</span><span>Posiciones</span><span>Flujo</span><span>Metas</span></div></div></div>
+    <div class="cell"><h3>Settings con switches</h3>
+      <div class="demo"><div class="rowi">Alertas de drawdown <i class="sw on"></i></div><div class="rowi">Resumen semanal por correo <i class="sw"></i></div><div class="rowi">Modo privacidad (ocultar cifras) <i class="sw"></i></div></div></div>
+    <div class="cell"><h3>Combobox + atajos</h3>
+      <div class="demo"><div class="combo" id="combo"><div class="f"><span id="cv">Acento: cobalt</span><span style="color:var(--d-text3)">⌄</span></div><div class="menu"><div>cobalt <span style="color:#1A3CE8">●</span></div><div>emerald <span style="color:#059669">●</span></div><div>vermilion <span style="color:#D94E2A">●</span></div><div>charcoal <span style="color:#A1A1AA">●</span></div></div></div>
+      <div class="shortcuts" style="margin-top:22px"><span>Buscar</span><span><i class="kbd">⌘</i><i class="kbd">K</i></span><span>Nueva operación</span><span><i class="kbd">N</i></span><span>Cambiar tema</span><span><i class="kbd">⌘</i><i class="kbd">.</i></span></div></div></div>
+  </div>
+</div>
+<div class="toaster" id="toaster"></div>
+<div class="scrim" onclick="document.body.classList.remove('dr')"></div>
+<div class="drawer"><div class="handle"></div><div style="font-size:20px;font-weight:600;letter-spacing:-.02em">Registrar operación</div><p style="color:var(--d-text3);font-size:14px;margin:6px 0 20px">Drawer móvil-first. Toca fuera para cerrar.</p>
+  <div class="rowi">Activo <span class="mono">VOO</span></div><div class="rowi">Cantidad <span class="mono num">4</span></div><div class="rowi">Precio <span class="mono num">$612.40</span></div>
+  <div style="display:flex;gap:10px;margin-top:22px"><button class="btn w" style="flex:1;justify-content:center" onclick="document.body.classList.remove('dr');toast('Operación registrada','VOO · 4 unidades','ok')">Confirmar</button><button class="btn" style="flex:1;justify-content:center" onclick="document.body.classList.remove('dr')">Cancelar</button></div></div>
+<script>
+// cmdk
+const cmds=[['Acciones','Nueva operación','N'],['Acciones','Actualizar precios','⌘R'],['Acciones','Exportar a PDF','⌘E'],['Navegar','Ir a Posiciones','G P'],['Navegar','Ir a Flujo de caja','G F'],['Tema','Cambiar a claro','⌘.']];
+let sel=0;const ci=document.getElementById('ci'),cl=document.getElementById('clist');
+function drawC(){const f=cmds.filter(c=>c[1].toLowerCase().includes(ci.value.toLowerCase()));sel=Math.min(sel,Math.max(0,f.length-1));let g='',h='';f.forEach((c,i)=>{if(c[0]!==g){g=c[0];h+=`<div class="gp">${g}</div>`}h+=`<div class="it ${i===sel?'sel':''}"><i style="width:8px;height:8px;border-radius:2px;flex:none;background:${{Acciones:'#7B96FF',Navegar:'#34D399',Tema:'#FBBF24'}[c[0]]}"></i>${c[1]}<span class="kbd">${c[2]}</span></div>`});cl.innerHTML=h||'<div class="it">Sin resultados.</div>';cl.querySelectorAll('.it').forEach((e,i)=>e.onmouseenter=()=>{sel=i;drawC()})}
+ci.oninput=()=>{sel=0;drawC()};ci.onkeydown=e=>{if(e.key==='ArrowDown'){sel++;drawC()}if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);drawC()}};drawC();
+// sonner
+const T=document.getElementById('toaster');let toasts=[],hover=false;
+const ic={ok:['✓','#10B981'],warn:['!','#F59E0B'],info:['i','#6682F0']};
+function layout(){toasts.forEach((t,i)=>{const k=toasts.length-1-i;if(hover){t.style.transform=`translateY(${-k*(t.offsetHeight+10)}px)`;t.style.opacity=1}else{t.style.transform=`translateY(${-k*12}px) scale(${1-k*.05})`;t.style.opacity=k>2?0:1}t.style.zIndex=100-k})}
+function toast(a,b,kind){const t=document.createElement('div');t.className='toast';t.innerHTML=`<span class="ic" style="background:${ic[kind][1]}22;color:${ic[kind][1]}">${ic[kind][0]}</span><div><b>${a}</b><small>${b}</small></div>`;t.style.transform='translateY(120%)';t.style.opacity=0;T.appendChild(t);toasts.push(t);requestAnimationFrame(()=>requestAnimationFrame(layout));setTimeout(()=>{t.style.opacity=0;t.style.transform+=' translateX(30px)';setTimeout(()=>{t.remove();toasts=toasts.filter(x=>x!==t);layout()},400)},6000)}
+T.onmouseenter=()=>{hover=true;layout()};T.onmouseleave=()=>{hover=false;layout()};
+// tabs
+const tabs=document.getElementById('tabs'),ind=tabs.querySelector('.ind');function mv(el){ind.style.left=el.offsetLeft+'px';ind.style.width=el.offsetWidth+'px'}
+tabs.querySelectorAll('span').forEach(s=>s.onclick=()=>{tabs.querySelectorAll('span').forEach(x=>x.classList.remove('on'));s.classList.add('on');mv(s)});document.fonts.ready.then(()=>mv(tabs.querySelector('span.on')));
+document.querySelectorAll('.sw').forEach(s=>s.onclick=()=>s.classList.toggle('on'));
+const cb=document.getElementById('combo');cb.querySelector('.f').onclick=()=>cb.classList.toggle('on');cb.querySelectorAll('.menu div').forEach(d=>d.onclick=()=>{document.getElementById('cv').textContent='Acento: '+d.firstChild.textContent.trim();document.documentElement.dataset.accent=d.firstChild.textContent.trim();cb.classList.remove('on')});
+if(location.search.includes('demo=1')){toast('Sincronizando','3 de 24 posiciones…','info');setTimeout(()=>toast('Precio desactualizado','Yahoo Finance no respondió','warn'),150);setTimeout(()=>toast('Operación registrada','VOO · 4 unidades · $8.4M','ok'),300)}
+if(location.search.includes('drawer=1'))document.body.classList.add('dr');
+</script>
+</body>
+</html>
